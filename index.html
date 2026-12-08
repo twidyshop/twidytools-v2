@@ -357,7 +357,7 @@ body > .shell > header{
 #fileResultContainer{scroll-margin-top:24px}
 
 /* TwidyScanner: keep the scanner workspace contained on desktop and mobile */
-#twidyScannerModal{display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important;z-index:2147483000!important}
+#twidyScannerModal{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important;z-index:2147483000!important}
 #twidyScannerModal *{box-sizing:border-box}
 #twidyScannerModal .twidy-scanner-workspace{width:100%;min-width:0;min-height:0;flex:1 1 0%;overflow:hidden}
 #twidyScannerModal .twidy-scanner-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
@@ -1181,7 +1181,6 @@ function showGeneratedFile(blob,fname){
     setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100);
 }
 function triggerDownload(blob, fname) {
-    showGeneratedFile(blob,fname);
     const u=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=u;a.download=fname;
     document.body.appendChild(a);a.click();a.remove();
