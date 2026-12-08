@@ -355,6 +355,15 @@ body > .shell > header{
 .dark .converter-dropzone.has-selected-files{background:rgba(20,83,45,.18)!important;border-color:#22c55e!important}
 .dark .converter-dropzone .upload-selected-status{color:#86efac}
 #fileResultContainer{scroll-margin-top:24px}
+
+/* TwidyScanner: keep the scanner workspace contained on desktop and mobile */
+#twidyScannerModal{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
+#twidyScannerModal *{box-sizing:border-box}
+#twidyScannerModal .twidy-scanner-workspace{width:100%;min-width:0;min-height:0;flex:1 1 0%;overflow:hidden}
+#twidyScannerModal .twidy-scanner-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+#twidyScannerModal #cropContainer{min-width:0;min-height:0;max-width:100%;max-height:100%;overflow:hidden}
+#twidyScannerModal #scannerImg{display:block;max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:640px){#twidyScannerModal>div:first-child{padding:12px!important;gap:8px}#twidyScannerModal #filterControlsArea{justify-content:flex-start!important;margin-bottom:12px!important}#twidyScannerModal #actionControlsArea,#twidyScannerModal #cropActionArea{max-width:100%}#twidyScannerModal #actionControlsArea button,#twidyScannerModal #cropActionArea button{min-width:0;font-size:13px;padding:11px 9px}}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="application/ld+json">
@@ -1383,8 +1392,10 @@ async function executeScanToPdf() {
     let baseImgSrc = ""; 
 
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 z-[100] flex flex-col bg-slate-900 text-white select-none';
+    modal.className = 'twidy-scanner-modal fixed inset-0 z-[100] flex flex-col bg-slate-900 text-white select-none';
     modal.id = 'twidyScannerModal';
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const header = document.createElement('div');
     header.className = 'w-full flex justify-between items-center p-4 border-b border-slate-700 bg-slate-800 shadow-md';
     header.innerHTML = `
@@ -1395,9 +1406,9 @@ async function executeScanToPdf() {
         </div>
     `;
     const workspace = document.createElement('div');
-    workspace.className = 'relative w-full flex-1 min-h-0 flex items-center justify-center bg-black p-4 overflow-hidden';
+    workspace.className = 'twidy-scanner-workspace relative w-full flex-1 min-h-0 flex items-center justify-center bg-black p-2 sm:p-4 overflow-hidden';
     workspace.innerHTML = `
-        <canvas id="scannerCanvas" class="max-w-full max-h-full object-contain shadow-2xl transition-all duration-300"></canvas>
+        <canvas id="scannerCanvas" class="twidy-scanner-canvas max-w-full max-h-full object-contain shadow-2xl transition-all duration-300"></canvas>
         <div id="cropContainer" class="hidden w-full h-full flex items-center justify-center">
             <img id="scannerImg" class="max-w-full max-h-full object-contain" />
         </div>
@@ -1435,7 +1446,8 @@ async function executeScanToPdf() {
     const ctx = canvas.getContext('2d');
     const imgCrop = document.getElementById('scannerImg');
     const cropContainer = document.getElementById('cropContainer');
-    document.getElementById('btnCloseScanner').onclick = () => modal.remove();
+    const closeScanner = () => { if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; } modal.remove(); document.body.style.overflow = previousBodyOverflow; };
+    document.getElementById('btnCloseScanner').onclick = closeScanner;
 
     function applyFilterToContext(context, width, height, filterType) {
         if (!baseImgSrc) return;
@@ -1550,7 +1562,8 @@ async function executeScanToPdf() {
 
     async function saveAndExport(exportType) {
         processedImagesDataUrl.push(canvas.toDataURL('image/jpeg', 0.85));
-        modal.remove(); 
+        modal.remove();
+        document.body.style.overflow = previousBodyOverflow;
         updateProgress(30, 'Merangkai dokumen...');
         let outPdf = exportType === 'pdf' ? await PDFLib.PDFDocument.create() : null;
         let zip = exportType === 'image' && processedImagesDataUrl.length > 1 ? new JSZip() : null;
@@ -1562,8 +1575,23 @@ async function executeScanToPdf() {
             if (exportType === 'pdf') {
                 const bytes = await blob.arrayBuffer();
                 const img = await outPdf.embedJpg(bytes);
-                const page = outPdf.addPage([img.width, img.height]);
-                page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                // Gunakan ukuran kertas A4 (portrait/landscape), bukan ukuran piksel foto sebagai point PDF.
+                const margin = 18;
+                const isLandscape = img.width > img.height;
+                const pageWidth = isLandscape ? 841.89 : 595.28;
+                const pageHeight = isLandscape ? 595.28 : 841.89;
+                const page = outPdf.addPage([pageWidth, pageHeight]);
+                const maxWidth = pageWidth - margin * 2;
+                const maxHeight = pageHeight - margin * 2;
+                const scale = Math.min(maxWidth / img.width, maxHeight / img.height);
+                const drawWidth = img.width * scale;
+                const drawHeight = img.height * scale;
+                page.drawImage(img, {
+                    x: (pageWidth - drawWidth) / 2,
+                    y: (pageHeight - drawHeight) / 2,
+                    width: drawWidth,
+                    height: drawHeight
+                });
             } else {
                 if (processedImagesDataUrl.length === 1) triggerDownload(blob, `TwidyScan_Document.jpg`);
                 else zip.file(`TwidyScan_Page_${i+1}.jpg`, blob);
