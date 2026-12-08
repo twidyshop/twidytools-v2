@@ -3125,10 +3125,12 @@ function closeBreakRoomGame() {
   #home .lead{max-width:none;line-height:1.7}
   #home .screen{min-height:0;padding:16px}
   #home .screen p{font-size:13px;line-height:1.55}
-  #home .ecosystem{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-  #home .service{min-height:0;padding:13px 11px}
-  #home .service h3{font-size:13px;line-height:1.3}
-  #home .service p{font-size:11px;line-height:1.45}
+  /* Keep all three Twidy Ecosystem cards side by side on mobile;
+     let descriptions wrap naturally instead of clipping them. */
+  #home .ecosystem{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px}
+  #home .service{min-width:0;min-height:0;height:auto;padding:11px 8px}
+  #home .service h3{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+  #home .service p{font-size:10px;line-height:1.45;overflow-wrap:anywhere}
 }
 
 </style>
