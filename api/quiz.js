@@ -15,8 +15,8 @@ module.exports = async function handler(req, res) {
 
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    // MENGGUNAKAN MODEL FLASH LITE 3.1 SESUAI PERMINTAAN
-    const model = genAI.getGenerativeModel({ model: 'gemini-3.1-flash-lite' });
+    // MENGGUNAKAN MODEL FLASH LITE 3.5 SESUAI PERMINTAAN
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
 
     // Prompt cerdas untuk memastikan balasan murni JSON Array
     const prompt = `Buatkan ${jumlah} pertanyaan kuis pilihan ganda yang edukatif, bervariasi, dan menantang untuk tingkat ${tingkat} dengan tingkat kesulitan ${kesulitan}.
