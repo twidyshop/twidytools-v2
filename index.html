@@ -876,8 +876,27 @@ const categories = {
     'AUDIO AI': ['ai-speech-to-text', 'ai-text-to-speech']
 };
 
-function initTwidyConverterEngine(){if(window.__twidyConverterEngineReady)return;window.__twidyConverterEngineReady=true;currentLanguage='id';renderDashboard();setupDropZone();setupFileInput();initTheme();updateDateTime();applyLanguage(currentLanguage);}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTwidyConverterEngine,{once:true});else initTwidyConverterEngine();
+function initTwidyConverterEngine(){
+ if(window.__twidyConverterEngineReady)return;
+ try{
+  currentLanguage='id';
+  renderDashboard();
+  setupDropZone();
+  setupFileInput();
+  initTheme();
+  updateDateTime();
+  applyLanguage(currentLanguage);
+  window.__twidyConverterEngineReady=true;
+ }catch(error){
+  window.__twidyConverterEngineReady=false;
+  console.error('TwidyTools converter engine initialization failed:',error);
+  const grid=document.getElementById('dashboardGrid');
+  if(grid)grid.innerHTML='<p class="col-span-full rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">Mesin tools gagal dimuat. Silakan muat ulang halaman.</p>';
+ }
+}
+// Jalankan setelah seluruh deklarasi toolConfig dan fungsi selesai dievaluasi.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTwidyConverterEngine,{once:true});
+else setTimeout(initTwidyConverterEngine,0);
 
 function updateDateTime() {
     const now = new Date();
