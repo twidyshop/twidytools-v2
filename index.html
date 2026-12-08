@@ -348,6 +348,13 @@ body > .shell > header{
   #converterSearch{font-size:16px!important;transform:none!important}
 }
 
+
+.converter-dropzone.has-selected-files{border-color:#16a34a!important;background:rgba(220,252,231,.58)!important}
+.converter-dropzone.has-selected-files .converter-drop-icon{background:#dcfce7;color:#15803d}
+.converter-dropzone .upload-selected-status{display:block;margin-top:9px;color:#15803d;font-size:12px;font-weight:750}
+.dark .converter-dropzone.has-selected-files{background:rgba(20,83,45,.18)!important;border-color:#22c55e!important}
+.dark .converter-dropzone .upload-selected-status{color:#86efac}
+#fileResultContainer{scroll-margin-top:24px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="application/ld+json">
@@ -477,7 +484,15 @@ processBtn.addEventListener("click",runTool);
 <div id="dropZone" class="converter-dropzone" onclick="document.getElementById('fileInput').click()"><div class="converter-drop-icon">⇧</div><strong>Pilih atau jatuhkan file di sini</strong><span>File diproses sesuai tool yang dipilih</span><input type="file" id="fileInput" hidden></div>
 <div id="settingsPanel" class="converter-settings hidden"><h4>Pengaturan</h4><div id="settingsContent"></div></div><div id="fileList" class="converter-file-list"></div>
 <div id="actionButtons" class="hidden"><button id="processBtn" class="converter-process" onclick="processFiles()">Proses sekarang →</button></div>
-<div id="aiResultContainer" class="hidden"></div><div id="alertArea"></div><div id="progressArea" class="hidden"><div class="converter-progress-label"><span id="progressText">Menyiapkan...</span><span id="progressPercent">0%</span></div><div class="converter-progress-track"><div id="progressFill"></div></div></div>
+<div id="fileResultContainer" class="hidden mt-5 rounded-2xl border border-emerald-200 bg-white p-5 shadow-lg dark:border-emerald-900 dark:bg-slate-900">
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+  <h3 class="font-bold text-slate-900 dark:text-white">✓ Hasil Pemrosesan</h3>
+  <a id="fileResultDownload" href="#" download class="rounded-lg bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">↓ Unduh Hasil</a>
+ </div>
+ <div id="fileResultDetails" class="mt-3 text-sm text-slate-600 dark:text-slate-300"></div>
+ <div id="fileResultPreview" class="mt-4"></div>
+</div>
+<div id="alertArea"></div><div id="progressArea" class="hidden"><div class="converter-progress-label"><span id="progressText">Menyiapkan...</span><span id="progressPercent">0%</span></div><div class="converter-progress-track"><div id="progressFill"></div></div></div>
 <div id="aiResultContainer" class="hidden"><textarea id="aiResultText" readonly></textarea></div><div id="translatorContainer" class="hidden"></div><div id="qrGeneratorContainer" class="hidden"></div><div id="breakRoomContainer" class="hidden"></div><div id="imageGeneratorContainer" class="hidden"></div>
 </div></div>
 <div id="converterEngineExtras" hidden><div id="liveDateTime"></div><div id="themeIcon"></div><aside id="sidebar" class="-translate-x-full"></aside><div id="mobile-overlay"></div></div>
@@ -1057,43 +1072,51 @@ function sortFiles(order) {
 }
 
 function renderFileList() {
-    const flist = document.getElementById('fileList');
-    const actBtn = document.getElementById('actionButtons');
-    if (!flist || !actBtn) return;
-    flist.innerHTML = '';
-    
-    if (selectedFiles.length === 0 || (toolConfig[currentTool] && toolConfig[currentTool].isIframe)) {
-        actBtn.classList.add('hidden'); return;
+    const flist=document.getElementById('fileList');
+    const actBtn=document.getElementById('actionButtons');
+    const dz=document.getElementById('dropZone');
+    if(!flist||!actBtn)return;
+    flist.innerHTML='';
+    const hasFiles=selectedFiles.length>0 && !(toolConfig[currentTool]&&toolConfig[currentTool].isIframe);
+    if(dz){
+        const input=dz.querySelector('#fileInput');
+        if(hasFiles){
+            dz.classList.add('has-selected-files');
+            let status=dz.querySelector('.upload-selected-status');
+            if(!status){status=document.createElement('span');status.className='upload-selected-status';dz.appendChild(status);}
+            status.textContent=selectedFiles.length+' file berhasil dipilih · klik untuk mengganti';
+        }else{
+            dz.classList.remove('has-selected-files');
+            const status=dz.querySelector('.upload-selected-status');if(status)status.remove();
+        }
+        if(input && !input.dataset.bound){
+            input.dataset.bound='1';
+            input.addEventListener('change',e=>handleFiles(e.target.files));
+        }
     }
+    if(!hasFiles){actBtn.classList.add('hidden');return;}
     actBtn.classList.remove('hidden');
-
-    let sortHTML = '';
-    if (selectedFiles.length > 1 && toolConfig[currentTool].multi) {
-        sortHTML = `
-            <div class="flex justify-end gap-2 mb-3">
-                <button onclick="sortFiles('asc')" class="px-3 py-1.5 text-xs font-bold bg-slate-200 text-slate-700 hover:bg-indigo-100 hover:text-indigo-600 dark:bg-slate-700 dark:text-slate-300 rounded-lg"><i class="fas fa-sort-alpha-down mr-1"></i> A - Z</button>
-                <button onclick="sortFiles('desc')" class="px-3 py-1.5 text-xs font-bold bg-slate-200 text-slate-700 hover:bg-indigo-100 hover:text-indigo-600 dark:bg-slate-700 dark:text-slate-300 rounded-lg"><i class="fas fa-sort-alpha-up mr-1"></i> Z - A</button>
-            </div>
-        `;
+    let sortHTML='';
+    if(selectedFiles.length>1&&toolConfig[currentTool].multi){
+        sortHTML=`<div class="flex justify-end gap-2 mb-3"><button onclick="sortFiles('asc')" class="px-3 py-1.5 text-xs font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300 rounded-lg">A - Z</button><button onclick="sortFiles('desc')" class="px-3 py-1.5 text-xs font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300 rounded-lg">Z - A</button></div>`;
     }
-
-    flist.innerHTML = sortHTML + `<ul id="sortable-list" class="space-y-2"></ul>`;
-    const listEl = document.getElementById('sortable-list');
-
-    selectedFiles.forEach((f, i) => {
-        listEl.innerHTML += `
-            <li class="flex items-center justify-between bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <i class="fas fa-file text-indigo-500 text-lg"></i>
-                    <span class="text-sm font-medium text-slate-700 dark:text-slate-200 truncate w-40 sm:w-64">${f.name}</span>
-                </div>
-                <button onclick="removeFile(${i})" class="text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 p-2 rounded-lg transition-colors"><i class="fas fa-trash"></i></button>
-            </li>
-        `;
+    flist.innerHTML=sortHTML+`<ul id="sortable-list" class="space-y-2"></ul>`;
+    const listEl=document.getElementById('sortable-list');
+    selectedFiles.forEach((f,i)=>{
+        const size=f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB';
+        const li=document.createElement('li');
+        li.className='flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white p-3 shadow-sm dark:border-emerald-900 dark:bg-slate-800';
+        const info=document.createElement('div');info.className='flex min-w-0 items-center gap-3';
+        const icon=document.createElement('span');icon.textContent='✓';icon.className='text-lg font-bold text-emerald-600';
+        const meta=document.createElement('div');meta.className='min-w-0';
+        const name=document.createElement('span');name.className='block truncate text-sm font-semibold text-slate-700 dark:text-slate-200';name.textContent=f.name;
+        const fileSize=document.createElement('span');fileSize.className='block text-xs text-slate-400';fileSize.textContent=size;
+        meta.append(name,fileSize);info.append(icon,meta);
+        const remove=document.createElement('button');remove.type='button';remove.className='rounded-lg p-2 text-red-500';remove.setAttribute('aria-label','Hapus file');remove.innerHTML='✕';remove.addEventListener('click',()=>removeFile(i));
+        li.append(info,remove);listEl.appendChild(li);
     });
-
-    if(toolConfig[currentTool].multi && selectedFiles.length > 1 && window.Sortable) {
-        new Sortable(listEl, { animation: 150, ghostClass: 'sortable-ghost', onEnd: function (evt) { const item = selectedFiles.splice(evt.oldIndex, 1)[0]; selectedFiles.splice(evt.newIndex, 0, item); } });
+    if(toolConfig[currentTool].multi&&selectedFiles.length>1&&window.Sortable){
+        new Sortable(listEl,{animation:150,ghostClass:'sortable-ghost',onEnd:evt=>{const item=selectedFiles.splice(evt.oldIndex,1)[0];selectedFiles.splice(evt.newIndex,0,item);renderFileList();}});
     }
 }
 
@@ -1126,15 +1149,34 @@ function alertUser(msg, type) {
     setTimeout(() => area.innerHTML = '', 5000);
 }
 
+function showGeneratedFile(blob,fname){
+    const box=document.getElementById('fileResultContainer');
+    const link=document.getElementById('fileResultDownload');
+    const details=document.getElementById('fileResultDetails');
+    const preview=document.getElementById('fileResultPreview');
+    if(!box||!link||!details||!preview)return;
+    if(window.__twidyResultUrl)URL.revokeObjectURL(window.__twidyResultUrl);
+    const url=URL.createObjectURL(blob);window.__twidyResultUrl=url;
+    link.href=url;link.download=fname;
+    const size=blob.size<1048576?(blob.size/1024).toFixed(1)+' KB':(blob.size/1048576).toFixed(2)+' MB';
+    details.textContent=fname+' · '+size+' · Siap diunduh';
+    preview.innerHTML='';
+    if(blob.type==='application/pdf'){
+        const frame=document.createElement('iframe');frame.src=url;frame.title='Preview hasil PDF';frame.className='w-full rounded-xl border border-slate-200 dark:border-slate-700';frame.style.height='min(70vh,720px)';preview.appendChild(frame);
+    }else if(blob.type.startsWith('image/')){
+        const img=document.createElement('img');img.src=url;img.alt='Preview hasil';img.className='mx-auto max-h-[520px] max-w-full rounded-xl object-contain';preview.appendChild(img);
+    }else if(blob.type.startsWith('text/')){
+        const reader=new FileReader();reader.onload=()=>{const pre=document.createElement('pre');pre.className='max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-950';pre.textContent=String(reader.result||'');preview.replaceChildren(pre);};reader.readAsText(blob);
+    }
+    box.classList.remove('hidden');
+    setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
 function triggerDownload(blob, fname) {
-    const u = URL.createObjectURL(blob); 
-    const a = document.createElement('a');
-    a.href = u; 
-    a.download = fname; 
-    document.body.appendChild(a); 
-    a.click(); 
-    a.remove(); 
-    URL.revokeObjectURL(u);
+    showGeneratedFile(blob,fname);
+    const u=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=u;a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
 
 function parseRange(rangeStr, maxPages) {
@@ -1157,6 +1199,8 @@ function parseRange(rangeStr, maxPages) {
 // ==========================================
 async function processFiles() {
     if (selectedFiles.length === 0) return;
+    document.getElementById('fileResultContainer')?.classList.add('hidden');
+    document.getElementById('aiResultContainer')?.classList.add('hidden');
     try {
         if (currentTool === 'pdf-merge') { await executeMerge(); }
         else if (currentTool === 'pdf-split') { await executeSplit(); }
