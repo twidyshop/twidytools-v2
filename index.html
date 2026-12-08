@@ -9,6 +9,12 @@
 <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://twidytools-v2.vercel.app/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/pwa-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TwidyTools">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="TwidyTools">
@@ -2793,5 +2799,108 @@ function closeBreakRoomGame() {
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',route,{once:true});else route();
 })();
 </script>
+
+<style>
+#pwaInstallPopup{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-end;justify-content:center;padding:22px;background:rgba(3,7,25,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#pwaInstallPopup.show{display:flex}
+.pwa-install-card{position:relative;width:min(100%,440px);padding:24px;border:1px solid rgba(190,195,255,.22);border-radius:24px;background:linear-gradient(145deg,#18245a 0%,#10183d 72%,#17113f 100%);box-shadow:0 24px 80px #020617aa;color:#fff;animation:pwaPopIn .28s ease-out}
+@keyframes pwaPopIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pwa-install-close{position:absolute;right:14px;top:14px;width:34px;height:34px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0d;color:#e5e7eb;font-size:21px;cursor:pointer}
+.pwa-install-brand{display:flex;align-items:center;gap:13px;margin-bottom:17px}
+.pwa-install-icon{width:58px;height:58px;border-radius:17px;box-shadow:0 8px 26px #5544ff55}
+.pwa-install-brand strong{display:block;font-size:20px;letter-spacing:-.5px}
+.pwa-install-brand small{display:block;margin-top:3px;color:#aebce9;font-size:12px}
+.pwa-install-card h2{margin:0 0 8px;font-size:21px;letter-spacing:-.5px}
+.pwa-install-card p{margin:0;color:#c3cbed;font-size:13px;line-height:1.65}
+.pwa-install-actions{display:flex;gap:10px;margin-top:20px}
+.pwa-install-actions button{min-height:46px;border-radius:13px;padding:0 16px;font-weight:750;cursor:pointer}
+#pwaInstallAction{flex:1;border:0;background:linear-gradient(110deg,#7b4dff,#3676ee);color:#fff;box-shadow:0 8px 22px #5439d955}
+#pwaInstallLater{border:1px solid #ffffff22;background:#ffffff0a;color:#dce4ff}
+@media(min-width:700px){#pwaInstallPopup{align-items:center}}
+@media(max-width:420px){.pwa-install-card{padding:21px}.pwa-install-actions{flex-direction:column}#pwaInstallLater{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.pwa-install-card{animation:none}}
+</style>
+<div id="pwaInstallPopup" aria-hidden="true">
+ <section class="pwa-install-card" role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle">
+  <button class="pwa-install-close" id="pwaInstallClose" type="button" aria-label="Tutup">×</button>
+  <div class="pwa-install-brand">
+   <img class="pwa-install-icon" src="/pwa-icon.svg" alt="" width="58" height="58">
+   <div><strong>TwidyTools</strong><small>Useful Tools. Connected Ecosystem.</small></div>
+  </div>
+  <h2 id="pwaInstallTitle">Bawa TwidyTools ke perangkatmu</h2>
+  <p id="pwaInstallMessage">Instal sebagai aplikasi agar lebih praktis dibuka dari layar utama, tanpa perlu mencari alamat website lagi.</p>
+  <div class="pwa-install-actions">
+   <button id="pwaInstallAction" type="button">Instal aplikasi</button>
+   <button id="pwaInstallLater" type="button">Nanti saja</button>
+  </div>
+ </section>
+</div>
+<script>
+(function(){
+ const popup=document.getElementById('pwaInstallPopup');
+ const action=document.getElementById('pwaInstallAction');
+ const later=document.getElementById('pwaInstallLater');
+ const close=document.getElementById('pwaInstallClose');
+ const message=document.getElementById('pwaInstallMessage');
+ if(!popup||!action||!later)return;
+ let installEvent=null;
+ const dismissedKey='twidytools_pwa_prompt_dismissed';
+ const installedKey='twidytools_pwa_installed';
+ const cooldown=7*24*60*60*1000;
+ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const readDismissed=()=>{try{return Number(localStorage.getItem(dismissedKey)||0)}catch(e){return 0}};
+ const writeDismissed=()=>{try{localStorage.setItem(dismissedKey,String(Date.now()))}catch(e){}};
+ function hide(){popup.classList.remove('show');popup.setAttribute('aria-hidden','true')}
+ function show(){
+  if(isStandalone())return;
+  try{if(localStorage.getItem(installedKey)==='1')return}catch(e){}
+  if(Date.now()-readDismissed()<cooldown)return;
+  if(location.hash&&location.hash!=='#home')return;
+  if(!installEvent){
+   if(isIOS())message.textContent='Di Safari, tekan tombol Bagikan lalu pilih “Tambahkan ke Layar Utama” untuk memasang TwidyTools.';
+   else message.textContent='Gunakan menu browser (⋮ atau ⦙) lalu pilih “Instal TwidyTools” atau “Tambahkan ke layar utama” jika tersedia.';
+   action.textContent='Cara instal';
+  }
+  popup.classList.add('show');popup.setAttribute('aria-hidden','false');
+ }
+ function dismiss(){writeDismissed();hide()}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;action.textContent='Instal aplikasi';});
+ window.addEventListener('appinstalled',function(){try{localStorage.setItem(installedKey,'1')}catch(e){}hide();});
+ action.addEventListener('click',async function(){
+  if(!installEvent){
+   if(isIOS())message.textContent='1. Tekan Bagikan pada Safari. 2. Pilih “Tambahkan ke Layar Utama”. 3. Tekan Tambahkan.';
+   else message.textContent='Buka menu browser di pojok kanan atas, lalu pilih “Instal TwidyTools” atau “Instal halaman sebagai aplikasi”. Nama menu bisa berbeda di setiap browser.';
+   action.textContent='Mengerti';action.onclick=dismiss;return;
+  }
+  const promptEvent=installEvent;installEvent=null;
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice&&choice.outcome==='accepted'){try{localStorage.setItem(installedKey,'1')}catch(e){}}
+   else writeDismissed();
+  }catch(e){writeDismissed()}
+  hide();
+ });
+ later.addEventListener('click',dismiss);
+ close.addEventListener('click',dismiss);
+ popup.addEventListener('click',e=>{if(e.target===popup)dismiss()});
+ window.addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#home')hide()});
+ window.addEventListener('load',()=>{if(!isStandalone())setTimeout(show,2600)},{once:true});
+ if(document.readyState==='complete'&&!isStandalone())setTimeout(show,2600);
+})();
+</script>
+<script>
+/* Keep the installed PWA and normal browser on the newest deployed version. */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('/sw.js?v=20261208-1',{scope:'/',updateViaCache:'none'});
+   registration.update().catch(()=>{});
+  }catch(error){console.warn('TwidyTools update worker could not be registered:',error);}
+ });
+}
+</script>
+
 </body>
 </html>
