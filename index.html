@@ -76,6 +76,7 @@ footer{border-top:1px solid #ffffff1c;padding:27px 0;color:#b8c2e9;font-size:13p
 <footer><div class="foot"><div><b>✦ TwidyTools</b><br>Useful Tools. Connected Ecosystem.</div><div>Online Tools　|　Twidy Ecosystem　|　Bantuan</div><div>Powered by Twidy ✦</div></div></footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const services=[
 {name:"TwidyShop",url:"https://twidyshop.my.id/",icon:"🛍️",desc:"Marketplace produk digital dan kebutuhan lainnya"},
@@ -89,6 +90,7 @@ services.forEach(s=>{const b=document.createElement("button");b.className="servi
 function openService(s){active=s;document.getElementById("viewIcon").textContent=s.icon;document.getElementById("viewTitle").textContent=s.name;frame.src=s.url;home.style.display="none";viewer.classList.add("open");window.scrollTo({top:0,behavior:"smooth"});document.title=s.name+" — TwidyTools"}
 function goHome(){frame.src="about:blank";active=null;viewer.classList.remove("open");home.style.display="block";window.scrollTo({top:0,behavior:"smooth"});document.title="TwidyTools — Twidy Ecosystem"}
 document.getElementById("backBtn").onclick=goHome;document.getElementById("externalBtn").onclick=()=>{if(active)window.open(active.url,"_blank","noopener")};document.getElementById("homeBrand").onclick=e=>{e.preventDefault();goHome()};document.getElementById("ecosystemBtn").onclick=()=>document.getElementById("ecosystem").scrollIntoView({behavior:"smooth"});
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const modal=document.getElementById("toolModal"),fileInput=document.getElementById("toolFiles"),drop=document.getElementById("dropzone"),fileList=document.getElementById("fileList"),processBtn=document.getElementById("processTool"),statusEl=document.getElementById("toolStatus"),controls=document.getElementById("toolControls"),downloads=document.getElementById("toolDownloads");
 let currentTool="",selectedFiles=[];
 const toolInfo={
@@ -114,8 +116,8 @@ if(currentTool==="merge"){if(selectedFiles.length<2)throw Error("Pilih minimal d
 else if(currentTool==="split"){const f=selectedFiles[0],src=await PDFLib.PDFDocument.load(await f.arrayBuffer());for(let i=0;i<src.getPageCount();i++){const out=await PDFLib.PDFDocument.create(),[p]=await out.copyPages(src,[i]);out.addPage(p);downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),`halaman-${i+1}.pdf`)}}
 else if(currentTool==="imagepdf"){const out=await PDFLib.PDFDocument.create();for(const f of selectedFiles){const bytes=await f.arrayBuffer(),type=f.type;let img;if(type==="image/png")img=await out.embedPng(bytes);else if(type==="image/jpeg")img=await out.embedJpg(bytes);else{const blob=await imageBlob(f,"image/png");img=await out.embedPng(await blob.arrayBuffer())}const page=out.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),"images-to-pdf.pdf")}
 else if(currentTool==="imgconvert"||currentTool==="compress"){const type=currentTool==="compress"?"image/jpeg":document.getElementById("outFormat").value,quality=currentTool==="compress"?Number(document.getElementById("quality").value):.92;for(const f of selectedFiles){const b=await imageBlob(f,type,quality);const ext=type==="image/jpeg"?"jpg":type.split("/")[1];downloadBlob(b,f.name.replace(/\.[^.]+$/,"")+"."+ext)}}
-else if(currentTool==="pdftext"){throw Error("Ekstraksi teks PDF belum diaktifkan pada versi ini.")}
-else if(currentTool==="pdfimage"){throw Error("Ekspor PDF ke gambar membutuhkan modul PDF renderer yang belum tersedia.")}
+else if(currentTool==="pdftext"){const f=selectedFiles[0],doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let text="";for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),content=await page.getTextContent();text+="\\n--- HALAMAN "+i+" ---\\n"+content.items.map(x=>x.str).join(" ")+"\\n"}downloadBlob(new Blob([text],{type:"text/plain;charset=utf-8"}),f.name.replace(/\\.pdf$/i,"")+".txt")}
+else if(currentTool==="pdfimage"){const f=selectedFiles[0],doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),viewport=page.getViewport({scale:1.7}),canvas=document.createElement("canvas");canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;const blob=await new Promise(res=>canvas.toBlob(res,"image/png"));downloadBlob(blob,"halaman-"+i+".png")}}
 else throw Error("Fitur ini belum tersedia.");
 statusEl.textContent="Selesai! Klik tautan unduhan di bawah."}catch(e){statusEl.textContent="Gagal: "+(e.message||"Terjadi kesalahan saat memproses file.")}finally{processBtn.disabled=false}}
 processBtn.addEventListener("click",runTool);
