@@ -357,7 +357,7 @@ body > .shell > header{
 #fileResultContainer{scroll-margin-top:24px}
 
 /* TwidyScanner: keep the scanner workspace contained on desktop and mobile */
-#twidyScannerModal{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
+#twidyScannerModal{display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important;z-index:2147483000!important}
 #twidyScannerModal *{box-sizing:border-box}
 #twidyScannerModal .twidy-scanner-workspace{width:100%;min-width:0;min-height:0;flex:1 1 0%;overflow:hidden}
 #twidyScannerModal .twidy-scanner-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
@@ -1403,7 +1403,8 @@ async function executeImageCrop() {
 // --- SCANNER KE PDF ---
 async function executeScanToPdf() {
     if (selectedFiles.length === 0) return;
-    const cropperReady = await loadCropper();
+    // Jangan menunggu CDN Cropper sebelum membuka editor. Editor harus langsung tampil.
+    let cropperReady = !!window.Cropper;
     const processedImagesDataUrl = []; 
     let currentIndex = 0;
     let cropperInstance = null;
@@ -1537,13 +1538,25 @@ async function executeScanToPdf() {
     }
 
     const cropButton = document.getElementById('btnToggleCrop');
-    cropButton.disabled = !cropperReady;
-    if (!cropperReady) {
-        cropButton.title = 'Fitur crop belum termuat. Periksa koneksi internet lalu muat ulang.';
-        cropButton.classList.add('opacity-50', 'cursor-not-allowed');
-    } else {
-        cropButton.onclick = () => toggleCropMode(true);
-    }
+    cropButton.onclick = async () => {
+        if (!cropperReady) {
+            cropButton.disabled = true;
+            cropButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memuat crop...';
+            try {
+                cropperReady = await loadCropper();
+            } catch (error) {
+                console.error('TwidyScanner Cropper:', error);
+                cropperReady = !!window.Cropper;
+            }
+            cropButton.disabled = false;
+            cropButton.innerHTML = '<i class="fas fa-crop-alt mr-1"></i> Potong';
+        }
+        if (cropperReady && window.Cropper) {
+            toggleCropMode(true);
+        } else {
+            alertUser('Fitur crop gagal dimuat. Periksa koneksi internet, lalu coba lagi.', 'error');
+        }
+    };
     document.getElementById('btnCancelCrop').onclick = () => toggleCropMode(false);
     document.getElementById('btnApplyCrop').onclick = () => {
         if (!cropperInstance) return;
