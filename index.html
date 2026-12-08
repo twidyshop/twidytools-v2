@@ -93,6 +93,36 @@ header nav a.active{background:linear-gradient(110deg,rgba(103,56,239,.78),rgba(
 }
 .all-tools-topbar:after{display:none!important}
 
+
+/* Full-bleed Online Tools layout: titlebar spans the entire viewport */
+.all-tools-shell{
+  width:100%!important;
+  max-width:none!important;
+  padding:0!important;
+  margin:0!important;
+}
+.all-tools-topbar{
+  width:100%!important;
+  margin:0!important;
+  padding:16px clamp(16px,2.4vw,34px) 18px!important;
+  background:rgba(255,255,255,.025)!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.all-tools-topbar:after{display:none!important}
+#allToolsModal #toolsSection,
+#allToolsModal #uploadSection{
+  padding-left:clamp(16px,2.4vw,34px)!important;
+  padding-right:clamp(16px,2.4vw,34px)!important;
+  padding-bottom:24px!important;
+}
+@media(max-width:650px){
+  .all-tools-topbar{padding:14px 13px 15px!important}
+  #allToolsModal #toolsSection,
+  #allToolsModal #uploadSection{padding-left:13px!important;padding-right:13px!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
