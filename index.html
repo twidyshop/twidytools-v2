@@ -545,12 +545,12 @@ function updateDateTime() {
     if (dtElement) { const locales = {id:'id-ID',en:'en-US',ja:'ja-JP','zh-CN':'zh-CN',th:'th-TH',ko:'ko-KR',es:'es-ES',pt:'pt-BR',fr:'fr-FR',ar:'ar-SA',de:'de-DE',vi:'vi-VN'}; dtElement.textContent = now.toLocaleDateString(locales[currentLanguage] || 'id-ID', options).replace(/\./g, ':'); }
 }
 
-function renderDashboard(){
-const grid=document.getElementById('dashboardGrid');if(!grid)return;grid.innerHTML='';
 const landingNames={
 'pdf-merge':'PDF Merger','pdf-split':'PDF Splitter','image-to-pdf':'Image to PDF',
 'pdf-to-image':'PDF to Image','image-compress':'Image Compressor'
 };
+function renderDashboard(){
+const grid=document.getElementById('dashboardGrid');if(!grid)return;grid.innerHTML='';
 for(const [catName,tools] of Object.entries(categories)){
 const sec=document.createElement('section');sec.className='converter-category';
 const h=document.createElement('h3');h.className='converter-category-title';h.textContent=tr(catName);sec.appendChild(h);
