@@ -423,9 +423,9 @@ body > .shell > header{
 <button class="tool tool-action" data-tool="split" type="button"><span class="tool-label">PDF</span><div class="tool-icon">✂️</div><h3>PDF Splitter</h3><p>Pisahkan setiap halaman PDF menjadi file terpisah.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" data-tool="imagepdf" type="button"><span class="tool-label">CONVERT</span><div class="tool-icon">🖼️</div><h3>Image to PDF</h3><p>Satukan gambar JPG, PNG, dan WebP ke PDF.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" data-tool="pdfimage" type="button"><span class="tool-label">CONVERT</span><div class="tool-icon">📄</div><h3>PDF to Image</h3><p>Ekspor halaman PDF menjadi gambar PNG.</p><span class="tool-cta">Pilih file & proses →</span></button>
-<button class="tool tool-action" data-tool="imgconvert" type="button"><span class="tool-label">IMAGE</span><div class="tool-icon">🔄</div><h3>Image Converter</h3><p>Ubah format gambar ke JPG, PNG, atau WebP.</p><span class="tool-cta">Pilih file & proses →</span></button>
+<button class="tool tool-action" data-tool="imgconvert" type="button"><span class="tool-label">IMAGE</span><div class="tool-icon">🔄</div><h3>WebP to PNG</h3><p>Konversi gambar WebP menjadi PNG.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" data-tool="compress" type="button"><span class="tool-label">IMAGE</span><div class="tool-icon">🗜️</div><h3>Image Compressor</h3><p>Kecilkan ukuran gambar dengan pengaturan kualitas.</p><span class="tool-cta">Pilih file & proses →</span></button>
-<button class="tool tool-action" data-tool="pdftext" type="button"><span class="tool-label">PDF</span><div class="tool-icon">📝</div><h3>PDF to Text</h3><p>Ekstrak teks dari PDF menjadi file TXT.</p><span class="tool-cta">Pilih file & proses →</span></button>
+<button class="tool tool-action" data-tool="pdftext" type="button"><span class="tool-label">PDF</span><div class="tool-icon">📝</div><h3>PDF to Markdown</h3><p>Ekstrak isi PDF menjadi dokumen Markdown.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" type="button" onclick="openAllTools()"><span class="tool-label">ALL</span><div class="tool-icon">✨</div><h3>Semua Tools</h3><p>Buka seluruh converter PDF, gambar, video, audio, dan AI.</p><span class="tool-cta">Jelajahi semua tools →</span></button>
 </div>
 
@@ -497,7 +497,9 @@ function openTool(shortcut){
 </div></div><script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script><script>
 if(window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-// currentTool is shared with the existing TwidyTools UI script.
+// Core state owned by the original TWIDYTOOLSSCRIPT.JS engine.
+let currentTool = null;
+let selectedFiles = [];
 
 let currentLanguage = 'id';
 const uiEN = {
