@@ -2,10 +2,23 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d2a">
-<meta name="description" content="TwidyTools — kumpulan alat online praktis dan pintu masuk ke seluruh Twidy Ecosystem.">
-<title>TwidyTools — Twidy Ecosystem</title>
+<meta name="description" content="Gunakan 79 tools online TwidyTools untuk menggabung, memisah, mengompres, dan mengonversi PDF, gambar, video, audio, serta alat AI dalam satu tempat.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<link rel="canonical" href="https://twidytools-v2.vercel.app/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="TwidyTools">
+<meta property="og:title" content="TwidyTools | 79 Tools Online untuk PDF, Gambar, Video & Audio">
+<meta property="og:description" content="Satu tempat untuk converter PDF, alat gambar, video, audio, dan tools AI yang praktis.">
+<meta property="og:url" content="https://twidytools-v2.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TwidyTools | 79 Tools Online">
+<meta name="twitter:description" content="Converter PDF, gambar, video, audio, dan alat AI dalam satu tempat.">
+<title>TwidyTools | 79 Tools Online untuk PDF, Gambar, Video & Audio</title>
 <style>
 :root{--bg:#080d2a;--panel:#111a43;--line:rgba(157,143,255,.22);--muted:#b8c2e9;--purple:#743cff;--blue:#25a8ff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 75% 5%,#202b82 0,transparent 36%),radial-gradient(ellipse at 8% 40%,#20105d 0,transparent 35%),#080d2a;color:#fff}
@@ -288,8 +301,76 @@ body > .shell > header{
   }
 }
 
+ 
+/* Softer tool tiles: keep separation without heavy blue blocks */
+.tool{
+  background:linear-gradient(145deg,rgba(32,36,93,.58),rgba(17,26,67,.48) 75%)!important;
+  border-color:rgba(190,195,255,.14)!important;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.tool:after{background:rgba(121,84,255,.10)!important}
+.converter-card{
+  background:linear-gradient(145deg,rgba(32,36,93,.58),rgba(17,26,67,.48) 75%)!important;
+  border-color:rgba(190,195,255,.14)!important;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.converter-card:after{background:rgba(121,84,255,.10)!important}
+.converter-card:hover{background:linear-gradient(145deg,rgba(52,48,119,.68),rgba(20,31,75,.62) 75%)!important}
+.seo-copy{
+  max-width:1000px;margin:30px auto 8px;padding:22px 24px;
+  border:1px solid rgba(190,195,255,.12);border-radius:18px;
+  background:rgba(14,22,58,.34);color:#c8d1f1;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
+}
+.seo-copy h3{margin:0 0 12px;color:#fff;font-size:clamp(19px,2.5vw,24px);letter-spacing:-.4px}
+.seo-copy p{margin:10px 0 0;font-size:14px;line-height:1.75}
+.seo-copy strong{color:#e5ddff}
+@media(max-width:650px){.seo-copy{padding:17px;margin-top:22px}.seo-copy p{font-size:13px}}
+/* Prevent iOS Safari focus zoom on the Online Tools search field */
+#allToolsModal .all-tools-search input,
+#converterSearch{
+  font-size:16px!important;
+  line-height:1.4;
+  min-height:48px;
+  -webkit-text-size-adjust:100%;
+  touch-action:manipulation;
+}
+@media(max-width:650px){
+  #allToolsModal .all-tools-search input,
+  #converterSearch{font-size:16px!important;transform:none!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://twidytools-v2.vercel.app/#website",
+      "url": "https://twidytools-v2.vercel.app/",
+      "name": "TwidyTools",
+      "alternateName": "Twidy Tools",
+      "inLanguage": "id-ID",
+      "description": "Kumpulan 79 alat online untuk mengolah dokumen PDF, gambar, video, audio, dan kebutuhan produktivitas digital."
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://twidytools-v2.vercel.app/#webapp",
+      "name": "TwidyTools",
+      "url": "https://twidytools-v2.vercel.app/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+      "inLanguage": "id-ID",
+      "description": "79 tools online untuk menggabung, memisah, mengompres, mengedit, dan mengonversi PDF, gambar, video, serta audio, dilengkapi alat berbasis AI."
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="shell">
@@ -324,6 +405,12 @@ body > .shell > header{
 <button class="tool tool-action" data-tool="compress" type="button"><span class="tool-label">IMAGE</span><div class="tool-icon">🗜️</div><h3>Image Compressor</h3><p>Kecilkan ukuran gambar dengan pengaturan kualitas.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" data-tool="pdftext" type="button"><span class="tool-label">PDF</span><div class="tool-icon">📝</div><h3>PDF to Text</h3><p>Ekstrak teks dari PDF menjadi file TXT.</p><span class="tool-cta">Pilih file & proses →</span></button>
 <button class="tool tool-action" type="button" onclick="openAllTools()"><span class="tool-label">ALL</span><div class="tool-icon">✨</div><h3>Semua Tools</h3><p>Buka seluruh converter PDF, gambar, video, audio, dan AI.</p><span class="tool-cta">Jelajahi semua tools →</span></button>
+</div>
+<div class="seo-copy">
+  <h3>79 Tools Online untuk Kebutuhan Digital Sehari-hari</h3>
+  <p>TwidyTools menyediakan kumpulan alat online dalam satu halaman untuk membantu pekerjaan tanpa perlu memasang banyak aplikasi. Temukan <strong>PDF converter</strong> untuk menggabungkan PDF, memisahkan halaman PDF, mengompres ukuran PDF, mengubah PDF ke Word atau gambar, serta mengonversi Word, Excel, dan PowerPoint ke PDF.</p>
+  <p>Tersedia juga <strong>image converter</strong> dan alat edit gambar untuk mengubah JPG, PNG, WebP, HEIC, dan AVIF, memperkecil ukuran foto, mengubah resolusi, hingga membuat QR Code. Untuk kebutuhan multimedia, gunakan video converter, video compressor, audio converter, pemotong audio, dan berbagai alat AI untuk dokumen maupun gambar.</p>
+  <p>Cari alat yang dibutuhkan melalui menu <strong>Semua Online Tools</strong>. Kategori tools mencakup pengelolaan PDF, konversi dokumen, keamanan PDF, pengolah gambar, video, audio, serta AI tools. TwidyTools juga menjadi bagian dari <strong>Twidy Ecosystem</strong>, bersama layanan digital Twidy lainnya.</p>
 </div>
 </section>
 <section class="callout"><div><h2>Satu Ekosistem, Banyak Kemungkinan.</h2><p>Temukan layanan Twidy untuk kebutuhan digital sehari-hari, produktivitas, bisnis, dan hiburan.</p></div><a class="primary" href="#ecosystem">Jelajahi Ekosistem →</a></section>
