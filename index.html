@@ -216,6 +216,31 @@ body > .shell{
   #allToolsModal #uploadSection{padding-left:13px!important;padding-right:13px!important}
 }
 
+
+
+/* Widen the titlebar frame itself to the left and right edges */
+#allToolsModal .all-tools-topbar{
+  box-sizing:border-box!important;
+  position:relative!important;
+  width:calc(100% + clamp(36px,5vw,80px))!important;
+  max-width:none!important;
+  margin-left:calc(-1 * clamp(18px,2.5vw,40px))!important;
+  margin-right:calc(-1 * clamp(18px,2.5vw,40px))!important;
+  padding-left:clamp(18px,2.5vw,40px)!important;
+  padding-right:clamp(18px,2.5vw,40px)!important;
+  border-left:0!important;
+  border-right:0!important;
+}
+@media(max-width:620px){
+  #allToolsModal .all-tools-topbar{
+    width:calc(100% + 26px)!important;
+    margin-left:-13px!important;
+    margin-right:-13px!important;
+    padding-left:13px!important;
+    padding-right:13px!important;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
