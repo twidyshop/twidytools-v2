@@ -1180,12 +1180,33 @@ function renderFileList() {
 }
 
 function removeFile(i) { selectedFiles.splice(i, 1); renderFileList(); }
-function clearFiles() { 
-    selectedFiles = []; 
+function clearToolOutputs() {
+    // Hapus hasil tool sebelumnya setiap kali berpindah tool / kembali ke daftar.
+    const preview = document.getElementById('preview-container');
+    if (preview) preview.remove();
+
+    const resultBox = document.getElementById('fileResultContainer');
+    if (resultBox) resultBox.classList.add('hidden');
+
+    const resultPreview = document.getElementById('fileResultPreview');
+    if (resultPreview) resultPreview.replaceChildren();
+
+    if (window.__twidyResultUrl) {
+        URL.revokeObjectURL(window.__twidyResultUrl);
+        window.__twidyResultUrl = null;
+    }
+    if (window.__twidyPreviewObjectUrl) {
+        URL.revokeObjectURL(window.__twidyPreviewObjectUrl);
+        window.__twidyPreviewObjectUrl = null;
+    }
+}
+function clearFiles() {
+    clearToolOutputs();
+    selectedFiles = [];
     const fInput = document.getElementById('fileInput');
-    if (fInput) fInput.value = ''; 
-    renderFileList(); 
-    hideProgress(); 
+    if (fInput) fInput.value = '';
+    renderFileList();
+    hideProgress();
 }
 
 function updateProgress(pct, txt) {
@@ -1447,6 +1468,8 @@ async function executeScanToPdf() {
     modal.id = 'twidyScannerModal';
     const header = document.createElement('div');
     header.className = 'w-full flex justify-between items-center p-4 border-b border-slate-700 bg-slate-800 shadow-md';
+    // Jangan bergantung pada utility Tailwind: V2 tidak memuat Tailwind.
+    header.style.cssText = 'position:relative;z-index:5;display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;background:#17213c;border-bottom:1px solid #34415f;visibility:visible;opacity:1';
     header.innerHTML = `
         <h3 id="scanModalTitle" class="text-lg font-bold"><i class="fas fa-qrcode mr-2 text-indigo-400"></i> TwidyScanner (1/${selectedFiles.length})</h3>
         <div class="flex gap-2">
@@ -1490,6 +1513,15 @@ async function executeScanToPdf() {
     bottomControls.appendChild(cropActionControls);
     modal.appendChild(header); modal.appendChild(workspace); modal.appendChild(bottomControls);
     document.body.appendChild(modal);
+
+    // Pastikan tombol Crop dan Close tetap terlihat meski utility CSS tidak tersedia.
+    const cropTopButton = document.getElementById('btnToggleCrop');
+    const closeTopButton = document.getElementById('btnCloseScanner');
+    [cropTopButton, closeTopButton].forEach(button => {
+        if (!button) return;
+        button.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;z-index:6;visibility:visible;opacity:1;min-height:38px;padding:8px 12px;border-radius:9px;background:#5142c8;color:#fff;font-size:14px;font-weight:750;white-space:nowrap;cursor:pointer';
+    });
+    closeTopButton.style.cssText += ';background:#be3456;font-size:18px;min-width:40px';
 
     const canvas = document.getElementById('scannerCanvas');
     const ctx = canvas.getContext('2d');
@@ -2108,7 +2140,9 @@ function showPreviewResult(blob, fileName) {
         }
     }
     
+    if (window.__twidyPreviewObjectUrl) URL.revokeObjectURL(window.__twidyPreviewObjectUrl);
     const objUrl = URL.createObjectURL(blob);
+    window.__twidyPreviewObjectUrl = objUrl;
     previewContainer.innerHTML = '';
     
     const title = document.createElement('h3');
