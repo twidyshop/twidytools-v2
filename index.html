@@ -471,6 +471,9 @@ function openTool(shortcut){
  if(typeof openAllTools==="function")openAllTools();
  if(typeof selectTool==="function")selectTool(toolId);
 }
+document.querySelectorAll("[data-tool]").forEach(button=>{
+ button.addEventListener("click",()=>openTool(button.dataset.tool));
+});
 
 </script>
 <div id="allToolsModal" class="all-tools-overlay" aria-hidden="true"><div class="all-tools-shell">
