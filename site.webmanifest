@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "TwidyTools — Online Tools & Converter",
+  "short_name": "TwidyTools",
+  "description": "79 tools online untuk PDF, gambar, video, audio, dan produktivitas digital.",
+  "lang": "id-ID",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#080d2a",
+  "theme_color": "#080d2a",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Semua Online Tools",
+      "short_name": "Online Tools",
+      "url": "/#tools",
+      "icons": [{ "src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Twidy Ecosystem",
+      "short_name": "Ekosistem",
+      "url": "/#ecosystem",
+      "icons": [{ "src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
