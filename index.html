@@ -1200,10 +1200,14 @@ function showGeneratedFile(blob,fname){
     setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100);
 }
 function triggerDownload(blob, fname) {
-    const u=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=u;a.download=fname;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(u),60000);
+    const u = URL.createObjectURL(blob); 
+    const a = document.createElement('a');
+    a.href = u; 
+    a.download = fname; 
+    document.body.appendChild(a); 
+    a.click(); 
+    a.remove(); 
+    URL.revokeObjectURL(u);
 }
 
 function parseRange(rangeStr, maxPages) {
@@ -1226,8 +1230,6 @@ function parseRange(rangeStr, maxPages) {
 // ==========================================
 async function processFiles() {
     if (selectedFiles.length === 0) return;
-    document.getElementById('fileResultContainer')?.classList.add('hidden');
-    document.getElementById('aiResultContainer')?.classList.add('hidden');
     try {
         if (currentTool === 'pdf-merge') { await executeMerge(); }
         else if (currentTool === 'pdf-split') { await executeSplit(); }
@@ -1346,33 +1348,13 @@ async function executePdfToPdfa() { await executeConvertAPI('pdf-to-pdfa', 'pdf'
 
 // --- FITUR CROP UI (REUSABLE) ---
 async function loadCropper() {
-    if (window.Cropper) return true;
+    if (window.Cropper) return Promise.resolve();
     updateProgress(10, 'Memuat alat pemotong gambar...');
-    const sources = [
-        { css: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css', js: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js' },
-        { css: 'https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css', js: 'https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js' }
-    ];
-    for (const source of sources) {
-        try {
-            if (!document.querySelector('link[data-twidy-cropper]')) {
-                const link = document.createElement('link');
-                link.rel = 'stylesheet'; link.href = source.css; link.dataset.twidyCropper = '1';
-                document.head.appendChild(link);
-            }
-            await new Promise((resolve, reject) => {
-                const script = document.createElement('script');
-                script.src = source.js; script.dataset.twidyCropper = '1';
-                script.onload = resolve;
-                script.onerror = () => { script.remove(); reject(new Error('CDN cropper tidak dapat dimuat')); };
-                document.head.appendChild(script);
-            });
-            if (window.Cropper) { hideProgress(); return true; }
-        } catch (error) {
-            console.warn('TwidyScanner: gagal memuat Cropper dari', source.js, error);
-        }
-    }
-    hideProgress();
-    return false;
+    return new Promise((resolve, reject) => {
+        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css'; document.head.appendChild(link);
+        const script = document.createElement('script'); script.src = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js';
+        script.onload = () => { hideProgress(); resolve(); }; script.onerror = () => { hideProgress(); reject(new Error('Gagal memuat modul crop.')); }; document.head.appendChild(script);
+    });
 }
 
 // --- KHUSUS IMAGE CROP ---
@@ -1421,8 +1403,7 @@ async function executeImageCrop() {
 // --- SCANNER KE PDF ---
 async function executeScanToPdf() {
     if (selectedFiles.length === 0) return;
-    // Jangan menunggu CDN Cropper sebelum membuka editor. Editor harus langsung tampil.
-    let cropperReady = !!window.Cropper;
+    await loadCropper();
     const processedImagesDataUrl = []; 
     let currentIndex = 0;
     let cropperInstance = null;
@@ -1431,10 +1412,8 @@ async function executeScanToPdf() {
     let baseImgSrc = ""; 
 
     const modal = document.createElement('div');
-    modal.className = 'twidy-scanner-modal fixed inset-0 z-[100] flex flex-col bg-slate-900 text-white select-none';
+    modal.className = 'fixed inset-0 z-[100] flex flex-col bg-slate-900 text-white select-none';
     modal.id = 'twidyScannerModal';
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const header = document.createElement('div');
     header.className = 'w-full flex justify-between items-center p-4 border-b border-slate-700 bg-slate-800 shadow-md';
     header.innerHTML = `
@@ -1445,9 +1424,9 @@ async function executeScanToPdf() {
         </div>
     `;
     const workspace = document.createElement('div');
-    workspace.className = 'twidy-scanner-workspace relative w-full flex-1 min-h-0 flex items-center justify-center bg-black p-2 sm:p-4 overflow-hidden';
+    workspace.className = 'relative w-full flex-1 min-h-0 flex items-center justify-center bg-black p-4 overflow-hidden';
     workspace.innerHTML = `
-        <canvas id="scannerCanvas" class="twidy-scanner-canvas max-w-full max-h-full object-contain shadow-2xl transition-all duration-300"></canvas>
+        <canvas id="scannerCanvas" class="max-w-full max-h-full object-contain shadow-2xl transition-all duration-300"></canvas>
         <div id="cropContainer" class="hidden w-full h-full flex items-center justify-center">
             <img id="scannerImg" class="max-w-full max-h-full object-contain" />
         </div>
@@ -1485,8 +1464,7 @@ async function executeScanToPdf() {
     const ctx = canvas.getContext('2d');
     const imgCrop = document.getElementById('scannerImg');
     const cropContainer = document.getElementById('cropContainer');
-    const closeScanner = () => { if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; } modal.remove(); document.body.style.overflow = previousBodyOverflow; };
-    document.getElementById('btnCloseScanner').onclick = closeScanner;
+    document.getElementById('btnCloseScanner').onclick = () => modal.remove();
 
     function applyFilterToContext(context, width, height, filterType) {
         if (!baseImgSrc) return;
@@ -1555,26 +1533,7 @@ async function executeScanToPdf() {
         }
     }
 
-    const cropButton = document.getElementById('btnToggleCrop');
-    cropButton.onclick = async () => {
-        if (!cropperReady) {
-            cropButton.disabled = true;
-            cropButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memuat crop...';
-            try {
-                cropperReady = await loadCropper();
-            } catch (error) {
-                console.error('TwidyScanner Cropper:', error);
-                cropperReady = !!window.Cropper;
-            }
-            cropButton.disabled = false;
-            cropButton.innerHTML = '<i class="fas fa-crop-alt mr-1"></i> Potong';
-        }
-        if (cropperReady && window.Cropper) {
-            toggleCropMode(true);
-        } else {
-            alertUser('Fitur crop gagal dimuat. Periksa koneksi internet, lalu coba lagi.', 'error');
-        }
-    };
+    document.getElementById('btnToggleCrop').onclick = () => toggleCropMode(true);
     document.getElementById('btnCancelCrop').onclick = () => toggleCropMode(false);
     document.getElementById('btnApplyCrop').onclick = () => {
         if (!cropperInstance) return;
@@ -1591,21 +1550,12 @@ async function executeScanToPdf() {
         const file = selectedFiles[index]; const objUrl = URL.createObjectURL(file);
         const tempImg = new Image();
         tempImg.onload = () => {
-            canvas.width = tempImg.naturalWidth || tempImg.width;
-            canvas.height = tempImg.naturalHeight || tempImg.height;
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
-            tempCanvas.getContext('2d').drawImage(tempImg, 0, 0, canvas.width, canvas.height);
-            baseImgSrc = tempCanvas.toDataURL('image/jpeg', 0.92);
+            canvas.width = tempImg.width; canvas.height = tempImg.height;
+            const tempCanvas = document.createElement('canvas'); tempCanvas.width = tempImg.width; tempCanvas.height = tempImg.height;
+            tempCanvas.getContext('2d').drawImage(tempImg, 0, 0);
+            baseImgSrc = tempCanvas.toDataURL('image/jpeg', 0.9);
             applyFilterToContext(ctx, canvas.width, canvas.height, currentFilter);
-            URL.revokeObjectURL(objUrl);
-            hideProgress();
-        };
-        tempImg.onerror = () => {
-            URL.revokeObjectURL(objUrl);
-            hideProgress();
-            alertUser('Gambar tidak dapat dibuka. Coba pilih file gambar lain.', 'error');
-            closeScanner();
+            URL.revokeObjectURL(objUrl); hideProgress();
         };
         tempImg.src = objUrl;
 
@@ -1629,8 +1579,7 @@ async function executeScanToPdf() {
 
     async function saveAndExport(exportType) {
         processedImagesDataUrl.push(canvas.toDataURL('image/jpeg', 0.85));
-        modal.remove();
-        document.body.style.overflow = previousBodyOverflow;
+        modal.remove(); 
         updateProgress(30, 'Merangkai dokumen...');
         let outPdf = exportType === 'pdf' ? await PDFLib.PDFDocument.create() : null;
         let zip = exportType === 'image' && processedImagesDataUrl.length > 1 ? new JSZip() : null;
@@ -1642,23 +1591,8 @@ async function executeScanToPdf() {
             if (exportType === 'pdf') {
                 const bytes = await blob.arrayBuffer();
                 const img = await outPdf.embedJpg(bytes);
-                // Gunakan ukuran kertas A4 (portrait/landscape), bukan ukuran piksel foto sebagai point PDF.
-                const margin = 18;
-                const isLandscape = img.width > img.height;
-                const pageWidth = isLandscape ? 841.89 : 595.28;
-                const pageHeight = isLandscape ? 595.28 : 841.89;
-                const page = outPdf.addPage([pageWidth, pageHeight]);
-                const maxWidth = pageWidth - margin * 2;
-                const maxHeight = pageHeight - margin * 2;
-                const scale = Math.min(maxWidth / img.width, maxHeight / img.height);
-                const drawWidth = img.width * scale;
-                const drawHeight = img.height * scale;
-                page.drawImage(img, {
-                    x: (pageWidth - drawWidth) / 2,
-                    y: (pageHeight - drawHeight) / 2,
-                    width: drawWidth,
-                    height: drawHeight
-                });
+                const page = outPdf.addPage([img.width, img.height]);
+                page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
             } else {
                 if (processedImagesDataUrl.length === 1) triggerDownload(blob, `TwidyScan_Document.jpg`);
                 else zip.file(`TwidyScan_Page_${i+1}.jpg`, blob);
