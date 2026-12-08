@@ -424,11 +424,12 @@ body > .shell > header{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const services=[
-{name:"TwidyShop",url:"https://twidyshop.my.id/",icon:"🛍️",desc:"Marketplace produk digital dan kebutuhan lainnya"},
+{name:"TwidyShop",url:"https://twidyshop.my.id/",icon:"🛍️",desc:"Pusat top up game termurah, agen pulsa all operator, token PLN, isi saldo e-wallet, hingga produk digital instan 24 jam."},
 {name:"TwidyPOS",url:"https://twidypos.vercel.app/",icon:"🧾",desc:"Aplikasi kasir pintar untuk mengelola bisnis"},
-{name:"TwidyBill",url:"https://twidybill.netlify.app/",icon:"📄",desc:"Layanan tagihan dan kebutuhan pembayaran"},
+{name:"TwidyBill",url:"https://twidybill.netlify.app/",icon:"📄",desc:"Generate tagihan / split bill instan siap kirim dalam hitungan detik."},
 {name:"TPlay",url:"https://www.tplay.my.id/",icon:"🎬",desc:"Streaming film dan drama favorit"},
-{name:"KomikTLIB",url:"https://komiktlib.vercel.app/",icon:"📚",desc:"Baca komik online kesukaan Anda"}
+{name:"KomikTLIB",url:"https://komiktlib.vercel.app/",icon:"📚",desc:"Baca komik online kesukaan Anda"},
+{name:"Twidy AI",url:"https://twidyai.vercel.app/",icon:"🤖",desc:"Asisten AI pintar untuk membantu berbagai tugas digital Anda secara langsung."}
 ];
 const servicesEl=document.getElementById("services"),home=document.getElementById("home"),viewer=document.getElementById("viewer"),frame=document.getElementById("serviceFrame");let active=null;
 services.forEach(s=>{const b=document.createElement("button");b.className="service";b.innerHTML=`<span style="float:right;color:#c2aaff">↗</span><span class="ico">${s.icon}</span><h3>${s.name}</h3><p>${s.desc}</p>`;b.addEventListener("click",()=>openService(s));servicesEl.appendChild(b)});
