@@ -368,7 +368,7 @@ const categories = {
     'AUDIO AI': ['ai-speech-to-text', 'ai-text-to-speech']
 };
 
-document.addEventListener('DOMContentLoaded',function(){currentLanguage='id';renderDashboard();setupDropZone();setupFileInput();initTheme();updateDateTime();applyLanguage(currentLanguage);});
+function initTwidyConverterEngine(){if(window.__twidyConverterEngineReady)return;window.__twidyConverterEngineReady=true;currentLanguage='id';renderDashboard();setupDropZone();setupFileInput();initTheme();updateDateTime();applyLanguage(currentLanguage);}\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTwidyConverterEngine,{once:true});else initTwidyConverterEngine();
 
 function updateDateTime() {
     const now = new Date();
