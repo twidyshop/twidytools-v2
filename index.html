@@ -1328,13 +1328,33 @@ async function executePdfToPdfa() { await executeConvertAPI('pdf-to-pdfa', 'pdf'
 
 // --- FITUR CROP UI (REUSABLE) ---
 async function loadCropper() {
-    if (window.Cropper) return Promise.resolve();
+    if (window.Cropper) return true;
     updateProgress(10, 'Memuat alat pemotong gambar...');
-    return new Promise((resolve, reject) => {
-        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css'; document.head.appendChild(link);
-        const script = document.createElement('script'); script.src = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js';
-        script.onload = () => { hideProgress(); resolve(); }; script.onerror = () => { hideProgress(); reject(new Error('Gagal memuat modul crop.')); }; document.head.appendChild(script);
-    });
+    const sources = [
+        { css: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css', js: 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js' },
+        { css: 'https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css', js: 'https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js' }
+    ];
+    for (const source of sources) {
+        try {
+            if (!document.querySelector('link[data-twidy-cropper]')) {
+                const link = document.createElement('link');
+                link.rel = 'stylesheet'; link.href = source.css; link.dataset.twidyCropper = '1';
+                document.head.appendChild(link);
+            }
+            await new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = source.js; script.dataset.twidyCropper = '1';
+                script.onload = resolve;
+                script.onerror = () => { script.remove(); reject(new Error('CDN cropper tidak dapat dimuat')); };
+                document.head.appendChild(script);
+            });
+            if (window.Cropper) { hideProgress(); return true; }
+        } catch (error) {
+            console.warn('TwidyScanner: gagal memuat Cropper dari', source.js, error);
+        }
+    }
+    hideProgress();
+    return false;
 }
 
 // --- KHUSUS IMAGE CROP ---
@@ -1383,7 +1403,7 @@ async function executeImageCrop() {
 // --- SCANNER KE PDF ---
 async function executeScanToPdf() {
     if (selectedFiles.length === 0) return;
-    await loadCropper();
+    const cropperReady = await loadCropper();
     const processedImagesDataUrl = []; 
     let currentIndex = 0;
     let cropperInstance = null;
@@ -1516,7 +1536,14 @@ async function executeScanToPdf() {
         }
     }
 
-    document.getElementById('btnToggleCrop').onclick = () => toggleCropMode(true);
+    const cropButton = document.getElementById('btnToggleCrop');
+    cropButton.disabled = !cropperReady;
+    if (!cropperReady) {
+        cropButton.title = 'Fitur crop belum termuat. Periksa koneksi internet lalu muat ulang.';
+        cropButton.classList.add('opacity-50', 'cursor-not-allowed');
+    } else {
+        cropButton.onclick = () => toggleCropMode(true);
+    }
     document.getElementById('btnCancelCrop').onclick = () => toggleCropMode(false);
     document.getElementById('btnApplyCrop').onclick = () => {
         if (!cropperInstance) return;
@@ -1533,12 +1560,21 @@ async function executeScanToPdf() {
         const file = selectedFiles[index]; const objUrl = URL.createObjectURL(file);
         const tempImg = new Image();
         tempImg.onload = () => {
-            canvas.width = tempImg.width; canvas.height = tempImg.height;
-            const tempCanvas = document.createElement('canvas'); tempCanvas.width = tempImg.width; tempCanvas.height = tempImg.height;
-            tempCanvas.getContext('2d').drawImage(tempImg, 0, 0);
-            baseImgSrc = tempCanvas.toDataURL('image/jpeg', 0.9);
+            canvas.width = tempImg.naturalWidth || tempImg.width;
+            canvas.height = tempImg.naturalHeight || tempImg.height;
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
+            tempCanvas.getContext('2d').drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+            baseImgSrc = tempCanvas.toDataURL('image/jpeg', 0.92);
             applyFilterToContext(ctx, canvas.width, canvas.height, currentFilter);
-            URL.revokeObjectURL(objUrl); hideProgress();
+            URL.revokeObjectURL(objUrl);
+            hideProgress();
+        };
+        tempImg.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            hideProgress();
+            alertUser('Gambar tidak dapat dibuka. Coba pilih file gambar lain.', 'error');
+            closeScanner();
         };
         tempImg.src = objUrl;
 
