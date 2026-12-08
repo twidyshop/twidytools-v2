@@ -549,8 +549,7 @@ function renderDashboard(){
 const grid=document.getElementById('dashboardGrid');if(!grid)return;grid.innerHTML='';
 const landingNames={
 'pdf-merge':'PDF Merger','pdf-split':'PDF Splitter','image-to-pdf':'Image to PDF',
-'pdf-to-image':'PDF to Image','image-converter':'Image Converter','image-compress':'Image Compressor',
-'pdf-to-text':'PDF to Text'
+'pdf-to-image':'PDF to Image','image-compress':'Image Compressor'
 };
 for(const [catName,tools] of Object.entries(categories)){
 const sec=document.createElement('section');sec.className='converter-category';
@@ -606,7 +605,7 @@ function selectTool(toolId) {
     document.getElementById('uploadSection').classList.remove('hidden');
     document.getElementById('aiResultContainer').classList.add('hidden');
     
-    document.getElementById('toolTitle').textContent = tr(config.title);
+    document.getElementById('toolTitle').textContent = tr(landingNames[toolId] || config.title);
     document.getElementById('toolDescription').textContent = tr(config.desc);
 
     const dropZone = document.getElementById('dropZone');
