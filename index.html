@@ -124,6 +124,18 @@ header nav a.active{background:linear-gradient(110deg,rgba(103,56,239,.78),rgba(
 }
 
 
+
+/* True full-width page canvas: remove the 1480px centered shell that exposed body gutters */
+body > .shell{
+  width:100%;
+  max-width:none!important;
+  margin:0;
+  padding:0 clamp(18px,2.4vw,34px);
+}
+@media(max-width:650px){
+  body > .shell{padding:0 15px}
+}
+
 /* Remove visible landing-page gutters around the full-screen tools layer */
 #allToolsModal.all-tools-overlay{
   position:fixed!important;
