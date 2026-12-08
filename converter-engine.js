@@ -353,7 +353,6 @@ const toolConfig = {
 };
 
 const categories = {
-    'TWIDY ECOSYSTEM': ['twidy-bill', 'twidy-ai', 'twidy-translator', 'twidy-break-room', 'tplay', 'tlibrary'],
     'ORGANIZE PDF': ['pdf-merge', 'pdf-split', 'remove-pages', 'extract-pages', 'organize-pdf', 'scan-to-pdf'],
     'OPTIMIZE PDF': ['pdf-compress', 'repair-pdf', 'ocr-pdf'],
     'CONVERT TO PDF': ['image-to-pdf', 'word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf', 'html-to-pdf', 'txt-to-pdf', 'rtf-to-pdf'],
@@ -369,20 +368,7 @@ const categories = {
     'AUDIO AI': ['ai-speech-to-text', 'ai-text-to-speech']
 };
 
-document.addEventListener('DOMContentLoaded', function() {
-    currentLanguage = supportedLanguages.includes(localStorage.getItem('twidytools-language')) ? localStorage.getItem('twidytools-language') : 'id';
-    languageObserver.observe(document.body, { childList: true, subtree: true });
-    renderDashboard();
-    setupDropZone();
-    setupFileInput();
-    initTheme();
-    setInterval(updateDateTime, 1000);
-    updateDateTime();
-    applyLanguage(currentLanguage);
-    
-    const hash = window.location.hash.substring(1);
-    if (hash && toolConfig[hash]) { selectTool(hash); }
-});
+document.addEventListener('DOMContentLoaded',function(){currentLanguage='id';renderDashboard();setupDropZone();setupFileInput();initTheme();updateDateTime();applyLanguage(currentLanguage);});
 
 function updateDateTime() {
     const now = new Date();
@@ -391,33 +377,17 @@ function updateDateTime() {
     if (dtElement) { const locales = {id:'id-ID',en:'en-US',ja:'ja-JP','zh-CN':'zh-CN',th:'th-TH',ko:'ko-KR',es:'es-ES',pt:'pt-BR',fr:'fr-FR',ar:'ar-SA',de:'de-DE',vi:'vi-VN'}; dtElement.textContent = now.toLocaleDateString(locales[currentLanguage] || 'id-ID', options).replace(/\./g, ':'); }
 }
 
-function renderDashboard() {
-    const grid = document.getElementById('dashboardGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    for (const [catName, tools] of Object.entries(categories)) {
-        let catHTML = `
-            <div class="mb-8 sm:mb-10">
-                <h3 class="text-base sm:text-xl font-bold text-slate-700 dark:text-slate-200 mb-3 sm:mb-5 border-b pb-2 border-slate-200 dark:border-slate-700">${tr(catName)}</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-        `;
-        tools.forEach(toolId => {
-            const t = toolConfig[toolId];
-            if (t) {
-                catHTML += `
-                    <div onclick="selectTool('${toolId}')" class="group bg-white dark:bg-darkCard p-3 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-lg cursor-pointer transition-all duration-300 hover:-translate-y-1 flex flex-col justify-start">
-                        <div class="${t.color} text-2xl sm:text-4xl mb-2 sm:mb-4 transition-transform group-hover:scale-110"><i class="fas ${t.icon}"></i></div>
-                        <h4 class="font-bold text-sm sm:text-lg text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 mb-1 leading-tight">${tr(t.title)}</h4>
-                        <p class="text-slate-500 dark:text-slate-400 text-[10px] sm:text-sm leading-snug line-clamp-3 sm:line-clamp-none">${tr(t.desc)}</p>
-                    </div>
-                `;
-            }
-        });
-        catHTML += `</div></div>`;
-        grid.innerHTML += catHTML;
-    }
-}
-
+function renderDashboard(){
+const grid=document.getElementById('dashboardGrid');if(!grid)return;grid.innerHTML='';
+for(const [catName,tools] of Object.entries(categories)){
+const sec=document.createElement('section');sec.className='converter-category';
+const h=document.createElement('h3');h.className='converter-category-title';h.textContent=tr(catName);sec.appendChild(h);
+const cards=document.createElement('div');cards.className='converter-grid';
+tools.forEach(id=>{const t=toolConfig[id];if(!t)return;const c=document.createElement('button');c.type='button';c.className='converter-card';
+const ic=document.createElement('span');ic.className='converter-card-icon';ic.innerHTML='<i class="fas '+t.icon+'"></i>';
+const title=document.createElement('strong');title.textContent=tr(t.title);const desc=document.createElement('small');desc.textContent=tr(t.desc);
+const act=document.createElement('span');act.className='converter-card-arrow';act.textContent='Buka tool →';c.append(ic,title,desc,act);c.onclick=()=>selectTool(id);cards.appendChild(c);});
+sec.appendChild(cards);grid.appendChild(sec);}}
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('mobile-overlay');
