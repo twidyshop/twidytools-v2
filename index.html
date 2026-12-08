@@ -433,7 +433,7 @@ body > .shell > header{
 <section class="callout"><div><h2>Satu Ekosistem, Banyak Kemungkinan.</h2><p>Temukan layanan Twidy untuk kebutuhan digital sehari-hari, produktivitas, bisnis, dan hiburan.</p></div><a class="primary" href="#ecosystem">Jelajahi Ekosistem →</a></section>
 </main>
 <section class="viewer" id="viewer" aria-label="Konten layanan"><div class="viewerbar"><div class="viewername"><span id="viewIcon">🛍️</span><span id="viewTitle">TwidyShop</span></div><div class="viewer-actions"><button id="backBtn">← Beranda</button><button id="externalBtn">Buka situs asli ↗</button></div></div><iframe id="serviceFrame" title="Layanan Twidy" src="about:blank" allow="clipboard-read; clipboard-write; web-share; payment; fullscreen" allowfullscreen loading="lazy"></iframe></section>
-<div id="toolModal" role="dialog" aria-modal="true" aria-labelledby="toolTitle"><div class="tool-dialog"><div class="tool-dialog-head"><h2 id="toolTitle">TwidyTools</h2><button class="tool-close" id="toolClose" aria-label="Tutup">×</button></div><p class="tool-hint" id="toolHint">Pilih file untuk mulai.</p><div class="dropzone" id="dropzone"><strong>📂 Tarik dan letakkan file di sini</strong><span>Klik untuk memilih file dari perangkat</span><input id="toolFiles" type="file" multiple></div><div class="file-list" id="fileList">Belum ada file dipilih.</div><div class="tool-controls" id="toolControls"></div><button class="process-btn" id="processTool" disabled>Proses sekarang</button><div class="tool-status" id="toolStatus" aria-live="polite"></div><div id="toolDownloads"></div><p class="tool-hint">Pemrosesan dilakukan langsung di browser. File tidak diunggah ke server.</p></div></div>
+
 <footer><div class="foot"><div><b>✦ TwidyTools</b><br>Useful Tools. Connected Ecosystem.</div><div>Online Tools　|　Twidy Ecosystem　|　Bantuan</div><div>Powered by Twidy ✦</div></div></footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -453,36 +453,25 @@ function openService(s){active=s;if(location.hash!=='#service/'+s.name.toLowerCa
 function goHome(){history.replaceState(null,'',location.pathname+location.search);frame.src="about:blank";active=null;viewer.classList.remove("open");home.style.display="block";window.scrollTo({top:0,behavior:"smooth"});document.title="TwidyTools — Twidy Ecosystem";window.dispatchEvent(new Event('hashchange'));}
 document.getElementById("backBtn").onclick=goHome;document.getElementById("externalBtn").onclick=()=>{if(active)window.open(active.url,"_blank","noopener")};document.getElementById("homeBrand").onclick=e=>{e.preventDefault();goHome();history.replaceState(null,'',location.pathname+location.search);window.dispatchEvent(new Event('hashchange'));};document.getElementById("ecosystemBtn").onclick=()=>document.getElementById("ecosystem").scrollIntoView({behavior:"smooth"});
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const modal=document.getElementById("toolModal"),fileInput=document.getElementById("toolFiles"),drop=document.getElementById("dropzone"),fileList=document.getElementById("fileList"),processBtn=document.getElementById("processTool"),statusEl=document.getElementById("toolStatus"),controls=document.getElementById("toolControls"),downloads=document.getElementById("toolDownloads");
-let currentTool="",selectedFiles=[];
-const toolInfo={
-merge:["PDF Merger","Pilih minimal dua file PDF. Urutan file mengikuti urutan pilihan."],
-split:["PDF Splitter","Setiap halaman PDF akan diunduh sebagai file PDF terpisah."],
-imagepdf:["Image to PDF","Pilih satu atau beberapa gambar JPG, PNG, atau WebP."],
-pdfimage:["PDF to Image","Setiap halaman akan diekspor menjadi gambar PNG."],
-imgconvert:["Image Converter","Konversi gambar ke JPG, PNG, atau WebP."],
-compress:["Image Compressor","Atur kualitas gambar untuk mengurangi ukuran file."],
-pdftext:["PDF to Text","Ekstrak teks yang tertanam pada PDF. PDF hasil scan memerlukan OCR dan belum didukung."],
-more:["Tools Lainnya","Fitur tambahan sedang disiapkan."]
+// Semua pintasan tool beranda diarahkan ke mesin asli TWIDYTOOLSSCRIPT.JS.
+const homeToolMap={
+ merge:"pdf-merge",
+ split:"pdf-split",
+ imagepdf:"image-to-pdf",
+ pdfimage:"pdf-to-image",
+ imgconvert:"webp-to-png",
+ compress:"image-compress",
+ pdftext:"pdf-to-markdown"
 };
-function openTool(t){currentTool=t;selectedFiles=[];fileInput.value="";fileInput.accept=t==="merge"||t==="split"||t==="pdfimage"||t==="pdftext"?".pdf,application/pdf":t==="imagepdf"||t==="imgconvert"||t==="compress"?"image/*":"";fileInput.multiple=["merge","imagepdf"].includes(t);document.getElementById("toolTitle").textContent=toolInfo[t][0];document.getElementById("toolHint").textContent=toolInfo[t][1];fileList.textContent="Belum ada file dipilih.";statusEl.textContent="";downloads.innerHTML="";controls.innerHTML="";if(t==="imgconvert")controls.innerHTML='<label>Format <select id="outFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>';if(t==="compress")controls.innerHTML='<label>Kualitas <select id="quality"><option value="0.8">80% — Seimbang</option><option value="0.6">60% — Lebih kecil</option><option value="0.4">40% — Paling kecil</option></select></label>';modal.classList.add("open");document.body.style.overflow="hidden";processBtn.disabled=true;processBtn.textContent="Proses sekarang"}
-function closeTool(){modal.classList.remove("open");document.body.style.overflow="";selectedFiles=[]}
-document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
-document.getElementById("toolClose").onclick=closeTool;modal.addEventListener("click",e=>{if(e.target===modal)closeTool()});
-drop.addEventListener("click",()=>fileInput.click());["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("drag")}));["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("drag")}));drop.addEventListener("drop",e=>setFiles(e.dataTransfer.files));fileInput.addEventListener("change",()=>setFiles(fileInput.files));
-function setFiles(files){selectedFiles=[...files];fileList.innerHTML=selectedFiles.map(f=>`• ${f.name} <span style="opacity:.7">(${(f.size/1024/1024).toFixed(2)} MB)</span>`).join("<br>")||"Belum ada file dipilih.";processBtn.disabled=!selectedFiles.length}
-function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.textContent="⬇ Unduh "+name;a.className="tool-result";downloads.appendChild(a);downloads.appendChild(document.createElement("br"));setTimeout(()=>URL.revokeObjectURL(u),60000)}
-async function imageBlob(file,type,quality){const img=new Image(),url=URL.createObjectURL(file);try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);return await new Promise(res=>canvas.toBlob(res,type,quality))}finally{URL.revokeObjectURL(url)}}
-async function runTool(){processBtn.disabled=true;statusEl.textContent="Sedang memproses file…";downloads.innerHTML="";try{
-if(currentTool==="merge"){if(selectedFiles.length<2)throw Error("Pilih minimal dua PDF.");const out=await PDFLib.PDFDocument.create();for(const f of selectedFiles){const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),"twidy-merged.pdf")}
-else if(currentTool==="split"){const f=selectedFiles[0],src=await PDFLib.PDFDocument.load(await f.arrayBuffer());for(let i=0;i<src.getPageCount();i++){const out=await PDFLib.PDFDocument.create(),[p]=await out.copyPages(src,[i]);out.addPage(p);downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),`halaman-${i+1}.pdf`)}}
-else if(currentTool==="imagepdf"){const out=await PDFLib.PDFDocument.create();for(const f of selectedFiles){const bytes=await f.arrayBuffer(),type=f.type;let img;if(type==="image/png")img=await out.embedPng(bytes);else if(type==="image/jpeg")img=await out.embedJpg(bytes);else{const blob=await imageBlob(f,"image/png");img=await out.embedPng(await blob.arrayBuffer())}const page=out.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),"images-to-pdf.pdf")}
-else if(currentTool==="imgconvert"||currentTool==="compress"){const type=currentTool==="compress"?"image/jpeg":document.getElementById("outFormat").value,quality=currentTool==="compress"?Number(document.getElementById("quality").value):.92;for(const f of selectedFiles){const b=await imageBlob(f,type,quality);const ext=type==="image/jpeg"?"jpg":type.split("/")[1];downloadBlob(b,f.name.replace(/\.[^.]+$/,"")+"."+ext)}}
-else if(currentTool==="pdftext"){const f=selectedFiles[0],doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let text="";for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),content=await page.getTextContent();text+="\\n--- HALAMAN "+i+" ---\\n"+content.items.map(x=>x.str).join(" ")+"\\n"}downloadBlob(new Blob([text],{type:"text/plain;charset=utf-8"}),f.name.replace(/\\.pdf$/i,"")+".txt")}
-else if(currentTool==="pdfimage"){const f=selectedFiles[0],doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),viewport=page.getViewport({scale:1.7}),canvas=document.createElement("canvas");canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;const blob=await new Promise(res=>canvas.toBlob(res,"image/png"));downloadBlob(blob,"halaman-"+i+".png")}}
-else throw Error("Fitur ini belum tersedia.");
-statusEl.textContent="Selesai! Klik tautan unduhan di bawah."}catch(e){statusEl.textContent="Gagal: "+(e.message||"Terjadi kesalahan saat memproses file.")}finally{processBtn.disabled=false}}
-processBtn.addEventListener("click",runTool);
+function openTool(shortcut){
+ const toolId=homeToolMap[shortcut]||shortcut;
+ if(!window.__twidyConverterEngineReady && typeof initTwidyConverterEngine==="function"){
+  try{initTwidyConverterEngine()}catch(error){console.error(error)}
+ }
+ if(typeof openAllTools==="function")openAllTools();
+ if(typeof selectTool==="function")selectTool(toolId);
+}
+
 </script>
 <div id="allToolsModal" class="all-tools-overlay" aria-hidden="true"><div class="all-tools-shell">
 <div class="all-tools-topbar"><div><span class="all-tools-eyebrow">TWIDYTOOLS • COMPLETE TOOLBOX</span><h2>Semua Online Tools</h2><p>Jelajahi seluruh converter dan alat produktivitas dalam satu tempat.</p></div><button class="all-tools-close" onclick="closeAllTools()" aria-label="Tutup">×</button></div>
