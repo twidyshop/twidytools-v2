@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TwidyTools — Semua Online Tools Gratis</title>
+    <meta name="description" content="Jelajahi seluruh 79 tools online TwidyTools untuk PDF, dokumen, gambar, video, audio, converter, dan AI.">
+    <meta name="keywords" content="TwidyTools, PDF tools, image tools, video tools, audio tools, converter online, AI tools">
+    <meta name="author" content="Twidy">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#111d36">
+    <link rel="canonical" href="https://twidytools-v2.vercel.app/all-tools.html">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="TwidyTools">
+    <meta property="og:title" content="TwidyTools — Semua Online Tools Gratis">
+    <meta property="og:description" content="Seluruh tools PDF, dokumen, gambar, video, audio, converter, dan AI dalam satu tempat.">
+    <meta property="og:url" content="https://twidytools-v2.vercel.app/all-tools.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="TwidyTools — Semua Online Tools Gratis">
+    <meta name="twitter:description" content="Jelajahi semua tools PDF, gambar, video, audio, converter, dan AI.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "TwidyTools",
+      "url": "https://twidytools-v2.vercel.app/all-tools.html",
+      "inLanguage": "id-ID",
+      "description": "Pusat tools online gratis untuk PDF, dokumen, gambar, video, audio, dan AI.",
+      "publisher": { "@type": "Organization", "name": "TwidyTools", "url": "https://twidytools.my.id/" }
+    }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#ec4899',
+                        darkBg: '#0f172a',
+                        darkCard: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tambahan Library FFmpeg untuk Converter Media Tingkat Lanjut -->
+    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+    <!-- Tambahan Library QRious untuk merender QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    
+    <style>
+        :root { color-scheme: light; --twidy-ink:#101b35; --twidy-muted:#64748b; --twidy-line:#e2e8f0; --twidy-bg:#f5f7fb; }
+        .sidebar-transition { transition: all .28s cubic-bezier(.2,.8,.2,1); }
+        [x-cloak] { display:none !important; }
+        ::-webkit-scrollbar { width:6px; height:6px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:8px; }
+        .dark ::-webkit-scrollbar-thumb { background:#475569; }
+        .sortable-ghost { opacity:.4; background-color:#f8fafc; }
+        body { letter-spacing:-.01em; }
+        #sidebar { background:linear-gradient(180deg,#111d36 0%,#101a30 100%); border-color:#263450; color:#e5edff; }
+        #sidebar h4 { color:#8292b6 !important; }
+        #sidebar button { color:#e5edff; }
+        #sidebar button:hover { background:rgba(99,102,241,.18); }
+        #sidebar button { transition:background .18s ease,color .18s ease; }
+        #sidebar h4 { letter-spacing:.09em; }
+        header { box-shadow:0 1px 0 rgba(15,23,42,.02); }
+        .twidy-hero { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(180px,.65fr) minmax(230px,.8fr); align-items:center; gap:20px; overflow:hidden; border:1px solid #e6eaf3; background:linear-gradient(115deg,#fff 0%,#f8faff 58%,#f2f4ff 100%); border-radius:22px; padding:clamp(22px,2.5vw,34px); }
+        .twidy-hero-art { min-height:150px; position:relative; align-items:center; justify-content:center; }
+        .hero-orbit { position:absolute;width:220px;height:100px;border:2px solid #d9e3ff;border-left-color:#8caeff;border-radius:50%;transform:rotate(-15deg); }
+        .hero-float { position:absolute;display:flex;align-items:center;justify-content:center;width:62px;height:68px;border-radius:17px;background:white;box-shadow:0 12px 30px rgba(76,94,160,.14);font-size:28px;transform:rotate(-8deg); }
+        .hero-doc { left:13%;top:25%;color:#5285f5; } .hero-image { left:42%;top:35%;color:#8b5cf6;transform:rotate(8deg);background:#f7f2ff; } .hero-qr { right:8%;top:26%;color:#10b981;transform:rotate(9deg); }
+        .hero-spark { position:absolute;color:#8ba9ff;font-size:22px; } .spark-one {top:5%;right:20%;}.spark-two {bottom:8%;left:18%;}
+        .twidy-benefits { border:1px solid #e3eaf8;border-radius:16px;padding:8px 14px;background:rgba(255,255,255,.55); }
+        .twidy-benefits>div {display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #edf1f8;} .twidy-benefits>div:last-child {border-bottom:0;}
+        .benefit-icon {display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#edf2ff;font-size:16px;flex-shrink:0;}
+        .twidy-benefits b {display:block;font-size:12px;color:#243653;} .twidy-benefits small {display:block;margin-top:2px;font-size:10px;color:#71809b;}
+        .twidy-hero:after { content:""; position:absolute; width:240px;height:240px;right:-65px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.12),rgba(99,102,241,0) 70%);pointer-events:none; }
+        .twidy-eyebrow { display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#4f46e5;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase; }
+        .twidy-section-title { color:#263550;font-size:15px;font-weight:800;letter-spacing:.015em; }
+        .twidy-section-line { height:1px;background:#e0e6f0;flex:1; }
+        .ecosystem-card { position:relative;display:flex;flex-direction:column;min-height:154px;overflow:hidden;padding:18px;border:1px solid #e3e8f1;border-radius:17px;background:#fff;box-shadow:0 2px 5px rgba(15,23,42,.025);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+        .ecosystem-card:hover { transform:translateY(-3px);box-shadow:0 12px 28px rgba(35,48,80,.09);border-color:#cbd5e1; }
+        .ecosystem-icon { display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;font-size:19px;margin-bottom:15px; }
+        .ecosystem-card .eco-arrow { margin-top:auto;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#64748b;padding-top:14px; }
+        .tool-shortcut { border:1px solid #e2e8f0;border-radius:16px;background:#fff;padding:18px;min-width:0;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+        .tool-shortcut:hover { transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,23,42,.07);border-color:#c7d2fe; }
+        .dark .twidy-hero { background:linear-gradient(115deg,#172033,#18223a 65%,#202747);border-color:#334155; }
+        .dark .twidy-benefits {background:rgba(15,23,42,.45);border-color:#334155;} .dark .twidy-benefits b {color:#e2e8f0;} .dark .twidy-benefits small {color:#94a3b8;} .dark .twidy-benefits>div {border-color:#334155;}
+        .dark .twidy-section-title { color:#e2e8f0; }
+        .dark .twidy-section-line { background:#334155; }
+        .dark .ecosystem-card,.dark .tool-shortcut { background:#1e293b;border-color:#334155; }
+        .dark .ecosystem-card:hover,.dark .tool-shortcut:hover { border-color:#6366f1; }
+        .dark .twidy-eyebrow { background:#312e81;color:#c7d2fe; }
+        @media(max-width:1023px) { .twidy-hero { grid-template-columns:minmax(0,1fr) minmax(150px,.55fr); } .twidy-benefits { display:none !important; } }
+        @media(max-width:639px) { .twidy-hero { display:block; } .twidy-hero-art { display:none !important; } .ecosystem-card { min-height:150px; } .ecosystem-card p { font-size:11px; }
+          main { padding:16px !important; }
+          .twidy-hero { border-radius:18px;padding:22px 18px; }
+          .ecosystem-card { min-height:140px;padding:14px;border-radius:15px; }
+          .ecosystem-icon { width:38px;height:38px;margin-bottom:12px; }
+          .tool-shortcut { padding:15px;border-radius:15px; }
+          #liveDateTime { display:none !important; }
+        }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important;transition:none !important; } }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-darkBg text-slate-800 dark:text-slate-100 font-sans">
+
+    <div class="flex h-screen overflow-hidden relative">
+        
+        <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-900/80 z-20 hidden md:hidden backdrop-blur-sm transition-opacity" onclick="toggleSidebar()"></div>
+
+        <aside id="sidebar" class="sidebar-transition w-64 md:w-64 shrink-0 bg-white dark:bg-darkCard border-r border-slate-200 dark:border-slate-700 flex flex-col z-30 fixed inset-y-0 left-0 md:relative transform -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none">
+            
+            <div class="flex-1 overflow-y-auto p-4 space-y-6 mt-2">
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="goBack()" class="flex-1 flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-bold text-left">
+                        <i class="fas fa-home text-indigo-500 text-lg"></i> Dashboard Utama
+                    </button>
+                    <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-700 dark:hover:text-white p-2 rounded-lg transition-colors shrink-0">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Organize PDF</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('pdf-merge')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-object-group text-red-500 w-5"></i> Merge PDF</button>
+                        <button onclick="selectTool('pdf-split')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-scissors text-orange-500 w-5"></i> Split PDF</button>
+                        <button onclick="selectTool('remove-pages')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-minus-circle text-rose-500 w-5"></i> Remove pages</button>
+                        <button onclick="selectTool('extract-pages')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-share-square text-blue-500 w-5"></i> Extract pages</button>
+                        <button onclick="selectTool('organize-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-sort-alpha-down text-indigo-500 w-5"></i> Organize PDF</button>
+                        <button onclick="selectTool('scan-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-qrcode text-slate-500 w-5"></i> Scan to PDF</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Optimize PDF</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('pdf-compress')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-compress-arrows-alt text-green-500 w-5"></i> Compress PDF</button>
+                        <button onclick="selectTool('repair-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-wrench text-amber-500 w-5"></i> Repair PDF</button>
+                        <button onclick="selectTool('ocr-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-search-plus text-sky-500 w-5"></i> OCR PDF</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Convert to PDF</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('image-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-image text-yellow-500 w-5"></i> IMAGE to PDF</button>
+                        <button onclick="selectTool('word-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-word text-blue-600 w-5"></i> WORD to PDF</button>
+                        <button onclick="selectTool('ppt-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-powerpoint text-orange-600 w-5"></i> POWERPOINT to PDF</button>
+                        <button onclick="selectTool('excel-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-excel text-green-600 w-5"></i> EXCEL to PDF</button>
+                        <button onclick="selectTool('html-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fab fa-html5 text-orange-500 w-5"></i> HTML to PDF</button>
+                        <button onclick="selectTool('txt-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-lines text-slate-600 dark:text-slate-300 w-5"></i> TXT to PDF</button>
+                        <button onclick="selectTool('rtf-to-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-alt text-purple-600 w-5"></i> RTF to PDF</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Convert from PDF</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('pdf-to-image')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-images text-yellow-500 w-5"></i> PDF to IMAGE</button>
+                        <button onclick="selectTool('pdf-to-word')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-word text-blue-500 w-5"></i> PDF to WORD</button>
+                        <button onclick="selectTool('pdf-to-ppt')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-powerpoint text-orange-500 w-5"></i> PDF to POWERPOINT</button>
+                        <button onclick="selectTool('pdf-to-excel')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-excel text-green-500 w-5"></i> PDF to EXCEL</button>
+                        <button onclick="selectTool('pdf-to-pdfa')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-pdf text-red-500 w-5"></i> PDF to PDF/A</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Edit PDF</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('pdf-rotate')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-redo text-purple-500 w-5"></i> Rotate PDF</button>
+                        <button onclick="selectTool('page-numbers')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-sort-numeric-down text-pink-500 w-5"></i> Add page numbers</button>
+                        <button onclick="selectTool('pdf-watermark')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-stamp text-indigo-400 w-5"></i> Add watermark</button>
+                        <button onclick="selectTool('crop-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-crop text-teal-500 w-5"></i> Crop PDF</button>
+                        <button onclick="selectTool('edit-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-edit text-amber-600 w-5"></i> Edit PDF</button>
+                        <button onclick="selectTool('pdf-forms')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-list-alt text-cyan-600 w-5"></i> PDF Forms</button>
+                        <button onclick="selectTool('pdf-nup')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-columns text-teal-600 w-5"></i> Padatkan (2-in-1)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">PDF Security</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('pdf-unlock')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-unlock text-teal-500 w-5"></i> Unlock PDF</button>
+                        <button onclick="selectTool('pdf-protect')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-lock text-red-600 w-5"></i> Protect PDF</button>
+                        <button onclick="selectTool('sign-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-signature text-blue-700 w-5"></i> Sign PDF</button>
+                        <button onclick="selectTool('redact-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-eraser text-slate-800 dark:text-slate-300 w-5"></i> Redact PDF</button>
+                        <button onclick="selectTool('compare-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-not-equal text-orange-400 w-5"></i> Compare PDF</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">PDF Intelligence (Powered by Gemini AI)</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('ai-summarizer')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-brain text-purple-600 w-5"></i> AI Summarizer</button>
+                        <button onclick="selectTool('translate-pdf')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-language text-sky-600 w-5"></i> AI Translate PDF</button>
+                        <button onclick="selectTool('ai-proofread')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-spell-check text-green-600 w-5"></i> AI Proofreader</button>
+                        <button onclick="selectTool('ai-extract')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-key text-amber-600 w-5"></i> AI Extract Info</button>
+                        <button onclick="selectTool('ai-quiz')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-question-circle text-rose-500 w-5"></i> AI Quiz Maker</button>
+                        <button onclick="selectTool('ai-sentiment')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-smile-beam text-yellow-500 w-5"></i> AI Sentiment</button>
+                        <button onclick="selectTool('ai-chat')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-comments text-blue-500 w-5"></i> Chat w/ PDF</button>
+                        <button onclick="selectTool('pdf-to-markdown')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fab fa-markdown text-slate-600 dark:text-slate-200 w-5"></i> PDF to Markdown</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">Image Tools</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('image-resize')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-expand-arrows-alt text-blue-500 w-5"></i> Resize</button>
+                        <button onclick="selectTool('image-compress')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-compress text-green-500 w-5"></i> Compress</button>
+                        <button onclick="selectTool('image-crop')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-crop-alt text-amber-500 w-5"></i> Crop</button>
+                        <button onclick="selectTool('image-rotate')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-sync-alt text-purple-500 w-5"></i> Rotate</button>
+                        <button onclick="selectTool('image-flip')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-arrows-alt-h text-pink-500 w-5"></i> Flip</button>
+                        <button onclick="selectTool('image-remove-bg')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-eraser text-slate-500 w-5"></i> Remove Background</button>
+                        <button onclick="selectTool('image-blur-face')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-user-secret text-indigo-400 w-5"></i> Blur Face</button>
+                        <button onclick="selectTool('image-watermark')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-stamp text-teal-500 w-5"></i> Watermark</button>
+                        <button onclick="selectTool('image-to-ico')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-icons text-orange-500 w-5"></i> Image to ICO</button>
+                        <button onclick="selectTool('ico-to-png')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-image text-blue-400 w-5"></i> ICO to PNG</button>
+                        <button onclick="selectTool('avif-to-png')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-exchange-alt text-emerald-500 w-5"></i> AVIF ↔ PNG</button>
+                        <button onclick="selectTool('heic-to-jpg')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-exchange-alt text-red-500 w-5"></i> HEIC ↔ JPG</button>
+                        <button onclick="selectTool('webp-to-png')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-exchange-alt text-cyan-500 w-5"></i> WEBP ↔ PNG</button>
+                        <button onclick="selectTool('svg-to-png')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-exchange-alt text-rose-500 w-5"></i> SVG ↔ PNG</button>
+                        <button onclick="selectTool('qr-generator')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-bold text-indigo-600 dark:text-indigo-400"><i class="fas fa-qrcode text-indigo-500 w-5"></i> QR Generator</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Image AI</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('ai-image-generator')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-magic text-purple-500 w-5"></i> Image Generator</button>
+                        <button onclick="selectTool('ai-upscale-image')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-expand-arrows-alt text-black-500 w-5"></i> Upscale Image</button>
+                        <button onclick="selectTool('ai-colorize-bw')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-palette text-pink-500 w-5"></i> Colorize B&W</button>
+                        <button onclick="selectTool('ai-remove-object')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-quidditch text-indigo-500 w-5"></i> Remove Object</button>
+                        <button onclick="selectTool('ai-image-caption')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-closed-captioning text-teal-500 w-5"></i> AI Caption</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">Video Tools</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('video-compress')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-compress-arrows-alt text-green-500 w-5"></i> Compress</button>
+                        <button onclick="selectTool('video-trim')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-cut text-amber-500 w-5"></i> Trim</button>
+                        <button onclick="selectTool('video-crop')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-crop text-blue-500 w-5"></i> Crop</button>
+                        <button onclick="selectTool('video-rotate')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-undo-alt text-purple-500 w-5"></i> Rotate</button>
+                        <button onclick="selectTool('video-speed')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-tachometer-alt text-red-500 w-5"></i> Change Speed</button>
+                        <button onclick="selectTool('video-to-audio')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-bold text-indigo-600 dark:text-indigo-400"><i class="fas fa-music text-indigo-500 w-5"></i> Extract Audio</button>
+                        <button onclick="selectTool('video-remove-audio')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-volume-mute text-slate-500 w-5"></i> Remove Audio</button>
+                        <button onclick="selectTool('video-merge')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-layer-group text-teal-500 w-5"></i> Merge Video</button>
+                        <button onclick="selectTool('video-to-gif')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-film text-pink-500 w-5"></i> Video to GIF</button>
+                        <button onclick="selectTool('gif-to-mp4')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-play-circle text-orange-500 w-5"></i> GIF to MP4</button>
+                        <button onclick="selectTool('video-extract-frames')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-images text-cyan-500 w-5"></i> Extract Frames</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">Audio Tools</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('audio-convert')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-exchange-alt text-blue-500 w-5"></i> Convert</button>
+                        <button onclick="selectTool('audio-trim')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-cut text-red-500 w-5"></i> Trim</button>
+                        <button onclick="selectTool('audio-merge')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-object-group text-green-500 w-5"></i> Merge</button>
+                        <button onclick="selectTool('audio-volume')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-volume-up text-amber-500 w-5"></i> Volume Booster</button>
+                        <button onclick="selectTool('audio-noise-reduction')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-wave-square text-indigo-500 w-5"></i> Noise Reduction</button>
+                        <button onclick="selectTool('audio-record')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-microphone text-rose-500 w-5"></i> Voice Recorder</button>
+                        <button onclick="selectTool('audio-speed')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-forward text-teal-500 w-5"></i> Audio Speed</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Audio AI</h4>
+                    <div class="space-y-1">
+                        <button onclick="selectTool('ai-speech-to-text')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-file-audio text-cyan-500 w-5"></i> Speech to Text</button>
+                        <button onclick="selectTool('ai-text-to-speech')" class="w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fas fa-bullhorn text-purple-500 w-5"></i> Text to Speech</button>
+                    </div>
+                </div>
+                <!-- ================== AKHIR FITUR BARU ================== -->
+
+            </div>
+        </aside>
+
+        <div id="mainWorkspace" class="flex-1 min-w-0 flex flex-col h-full overflow-hidden w-full relative z-10">
+            
+            <header class="h-16 bg-white dark:bg-darkCard border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-4 sm:px-6 z-20 flex-shrink-0">
+                <div class="flex items-center gap-3 sm:gap-4 flex-1 pr-2">
+                    <button onclick="toggleSidebar()" class="shrink-0 text-slate-600 dark:text-slate-300 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    
+                    <button onclick="goBack()" class="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-80 transition-opacity">
+                        <i class="fas fa-toolbox text-indigo-600"></i> TwidyTools
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-1 sm:gap-3 shrink-0 pl-1">
+                    <label for="languageSelect" class="sr-only">Language</label>
+                    <select id="languageSelect" onchange="setLanguage(this.value)" aria-label="Language" class="max-w-[120px] sm:max-w-none text-xs sm:text-sm font-semibold px-2 sm:px-3 py-2 rounded-lg border border-indigo-100 dark:border-slate-600 bg-indigo-50 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 outline-none cursor-pointer">
+<option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option><option value="ja">🇯🇵 日本語</option><option value="zh-CN">🇨🇳 简体中文</option><option value="th">🇹🇭 ไทย</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option><option value="pt">🇧🇷 Português</option><option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="de">🇩🇪 Deutsch</option><option value="vi">🇻🇳 Tiếng Việt</option></select>
+                    <div id="liveDateTime" class="hidden lg:block text-sm font-medium text-slate-500 dark:text-slate-400"></div>
+                    <button onclick="toggleDarkMode()" aria-label="Ganti tema" title="Ganti tema" class="text-slate-600 dark:text-slate-300 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i id="themeIcon" class="fas fa-moon text-xl"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50 dark:bg-darkBg w-full">
+                
+                <div id="toolsSection" class="max-w-[1600px] mx-auto">
+                    <section class="twidy-hero mb-7 sm:mb-9">
+                        <div class="relative z-10 max-w-3xl">
+                            <span class="twidy-eyebrow"><i class="fas fa-sparkles"></i> TWIDY DIGITAL WORKSPACE</span>
+                            <h1 class="mt-4 text-[27px] leading-tight sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">Semua kebutuhan digital,<br class="hidden sm:block"> dalam satu tempat.</h1>
+                            <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">Kelola dokumen, olah file, dan selesaikan pekerjaan lebih cepat dengan alat digital yang praktis—gratis, langsung dari browser.</p>
+                            <div class="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500 dark:text-slate-300">
+                                <span class="inline-flex items-center gap-2"><i class="fas fa-shield-alt text-emerald-500"></i> Praktis &amp; aman</span>
+                                <span class="inline-flex items-center gap-2"><i class="fas fa-bolt text-amber-500"></i> Tanpa instalasi</span>
+                                <span class="inline-flex items-center gap-2"><i class="fas fa-user-check text-indigo-500"></i> Tanpa login</span>
+                            </div>
+                        </div>
+                        <div class="twidy-hero-art hidden lg:flex" aria-hidden="true">
+                            <div class="hero-orbit"></div><span class="hero-float hero-doc"><i class="fas fa-file-alt"></i></span><span class="hero-float hero-image"><i class="fas fa-image"></i></span><span class="hero-float hero-qr"><i class="fas fa-qrcode"></i></span><span class="hero-spark spark-one">✦</span><span class="hero-spark spark-two">✦</span>
+                        </div>
+                        <div class="twidy-benefits hidden xl:block">
+                            <div><span class="benefit-icon text-blue-600"><i class="fas fa-bolt"></i></span><span><b>Super Cepat</b><small>Proses instan, tanpa ribet.</small></span></div>
+                            <div><span class="benefit-icon text-indigo-600"><i class="fas fa-shield-alt"></i></span><span><b>Aman &amp; Privat</b><small>Kerjakan file langsung dari browser.</small></span></div>
+                            <div><span class="benefit-icon text-sky-600"><i class="fas fa-cloud"></i></span><span><b>Tanpa Login</b><small>Langsung pakai, tanpa daftar.</small></span></div>
+                            <div><span class="benefit-icon text-violet-600"><i class="fas fa-mobile-alt"></i></span><span><b>Semua Perangkat</b><small>Desktop, tablet, dan mobile.</small></span></div>
+                        </div>
+                    </section>
+
+                    
+
+<section aria-labelledby="popular-tools-heading" class="mb-8 sm:mb-10">
+                        <div class="mb-4 flex items-center gap-3">
+                            <h2 id="popular-tools-heading" class="twidy-section-title text-base sm:text-lg">TOOLS POPULER</h2>
+                            <span class="twidy-section-line"></span>
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <button type="button" onclick="selectTool('pdf-merge')" class="tool-shortcut text-left">
+                                <span class="ecosystem-icon bg-rose-50 text-rose-500"><i class="fas fa-object-group"></i></span>
+                                <span class="block font-bold text-sm sm:text-base text-slate-900 dark:text-white">Merge PDF</span>
+                                <span class="mt-1 block text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">Gabungkan beberapa dokumen PDF.</span>
+                            </button>
+                            <button type="button" onclick="selectTool('pdf-compress')" class="tool-shortcut text-left">
+                                <span class="ecosystem-icon bg-emerald-50 text-emerald-600"><i class="fas fa-compress-arrows-alt"></i></span>
+                                <span class="block font-bold text-sm sm:text-base text-slate-900 dark:text-white">Compress PDF</span>
+                                <span class="mt-1 block text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">Bantu mengurangi ukuran file.</span>
+                            </button>
+                            <button type="button" onclick="selectTool('image-to-pdf')" class="tool-shortcut text-left">
+                                <span class="ecosystem-icon bg-amber-50 text-amber-600"><i class="fas fa-images"></i></span>
+                                <span class="block font-bold text-sm sm:text-base text-slate-900 dark:text-white">Image to PDF</span>
+                                <span class="mt-1 block text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">Ubah gambar menjadi PDF.</span>
+                            </button>
+                            <button type="button" onclick="selectTool('qr-generator')" class="tool-shortcut text-left">
+                                <span class="ecosystem-icon bg-indigo-50 text-indigo-600"><i class="fas fa-qrcode"></i></span>
+                                <span class="block font-bold text-sm sm:text-base text-slate-900 dark:text-white">QR Generator</span>
+                                <span class="mt-1 block text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">Buat QR code untuk tautan atau teks.</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section aria-labelledby="all-tools-heading">
+                        <div class="mb-4 flex items-center gap-3">
+                            <h2 id="all-tools-heading" class="twidy-section-title text-base sm:text-lg">JELAJAHI SEMUA TOOLS</h2>
+                            <span class="twidy-section-line"></span>
+                        </div>
+                        <div id="dashboardGrid"></div>
+                    </section>
+                </div>
+
+                <div id="uploadSection" class="hidden max-w-4xl mx-auto mt-2 sm:mt-4">
+                    <button onclick="goBack()" class="mb-4 sm:mb-5 text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-2 font-medium">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Alat
+                    </button>
+                    
+                    <div class="bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-5 sm:p-8">
+                        <div class="text-center mb-5 sm:mb-6">
+                            <h2 id="toolTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Tool Title</h2>
+                            <p id="toolDescription" class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-2 font-medium px-2">Deskripsi tool pilihan.</p>
+                        </div>
+
+                        <div id="iframeContainer" class="hidden w-full h-[70vh] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner bg-slate-100 dark:bg-slate-800 relative">
+                            <div class="absolute inset-0 flex flex-col items-center justify-center -z-10">
+                                <i class="fas fa-circle-notch fa-spin text-4xl text-indigo-300 mb-2"></i>
+                                <p class="text-sm text-slate-400 font-medium">Memuat Aplikasi...</p>
+                            </div>
+                            <iframe id="appIframe" src="https://twidyai.vercel.app" class="w-full h-full border-0 relative z-10" allow="clipboard-write; web-share"></iframe>
+                        </div>
+
+                        <div id="dropZone" class="border-2 border-dashed border-indigo-300 dark:border-indigo-500/50 bg-indigo-50/30 dark:bg-indigo-900/10 rounded-2xl p-8 sm:p-12 text-center transition-all cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/30" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-file-upload text-5xl sm:text-6xl text-indigo-400 mb-3 sm:mb-4 drop-shadow-sm"></i>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-200">Pilih Berkas</h3>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-1">atau jatuhkan berkas di sini</p>
+                            <p id="fileTypeInfo" class="hidden"></p>
+                            <input type="file" id="fileInput" class="hidden" multiple>
+                        </div>
+
+                        <div id="settingsPanel" class="mt-5 sm:mt-6 hidden bg-slate-50 dark:bg-slate-800/50 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2"><i class="fas fa-sliders-h text-indigo-500"></i> Pengaturan Khusus</h3>
+                            <div id="settingsContent" class="grid grid-cols-1 gap-4"></div>
+                        </div>
+
+                        <div id="fileList" class="mt-5 sm:mt-6"></div>
+
+                        <div id="actionButtons" class="mt-6 sm:mt-8 hidden flex gap-3 justify-center w-full">
+                            <button onclick="processFiles()" id="processBtn" class="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl text-base sm:text-lg font-bold shadow-lg shadow-red-600/30 flex items-center justify-center gap-3 transition-all sm:hover:scale-105">
+                                PROSES SEKARANG <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="alertArea" class="mt-4"></div>
+                    
+                    <div id="progressArea" class="mt-5 sm:mt-6 hidden bg-white dark:bg-darkCard p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl text-center">
+                        <i class="fas fa-cog fa-spin text-3xl sm:text-4xl text-indigo-500 mb-3"></i>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-1">Sedang Memproses...</h3>
+                        <div class="flex justify-between text-[10px] sm:text-xs font-bold text-slate-500 mb-2 mt-4">
+                            <span id="progressText">Menyusun struktur...</span>
+                            <span id="progressPercent" class="text-indigo-600 dark:text-indigo-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 sm:h-3">
+                            <div id="progressFill" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 sm:h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="aiResultContainer" class="hidden mt-6 bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl animate-fade-in space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-robot text-purple-600"></i> Hasil Pemrosesan AI
+                            </h3>
+                            <div class="flex gap-2">
+                                <button onclick="downloadAIResult()" class="px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-xs font-semibold rounded-lg border border-indigo-200 dark:border-indigo-700 transition-colors hover:bg-indigo-100">
+                                    <i class="fas fa-download"></i> Unduh .txt
+                                </button>
+                                <button onclick="navigator.clipboard.writeText(document.getElementById('aiResultText').value); alert('Teks berhasil disalin!')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:text-indigo-600 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 transition-colors">
+                                    <i class="fas fa-copy"></i> Salin
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="aiResultText" readonly class="w-full h-96 p-4 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none resize-y"></textarea>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <script src="/TWIDYTOOLSSCRIPT.JS"></script>
+</body>
+</html>
