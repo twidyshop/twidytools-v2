@@ -183,6 +183,39 @@ body > .shell{
   #allToolsModal #uploadSection{padding:14px 13px 24px!important}
 }
 
+
+/* Final full-viewport width fix for the complete tools catalogue */
+#allToolsModal,
+#allToolsModal .all-tools-shell,
+#allToolsModal #toolsSection,
+#allToolsModal #dashboardGrid,
+#allToolsModal .converter-category,
+#allToolsModal .converter-grid,
+#allToolsModal #uploadSection,
+#allToolsModal .converter-workspace{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+#allToolsModal #toolsSection,
+#allToolsModal #uploadSection{
+  padding-left:clamp(18px,2.5vw,40px)!important;
+  padding-right:clamp(18px,2.5vw,40px)!important;
+}
+#allToolsModal .converter-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+@media(max-width:900px){
+  #allToolsModal .converter-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  #allToolsModal .converter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #allToolsModal #toolsSection,
+  #allToolsModal #uploadSection{padding-left:13px!important;padding-right:13px!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
