@@ -1154,7 +1154,9 @@
     scene.background = new THREE.Color(0xc5cdd6);
     scene.fog = new THREE.FogExp2(0xc5cdd6, 0.0085);
 
-    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 220);
+    const initialViewportWidth = Math.max(1, canvas.clientWidth || window.innerWidth);
+    const initialViewportHeight = Math.max(1, canvas.clientHeight || window.innerHeight);
+    const camera = new THREE.PerspectiveCamera(72, initialViewportWidth / initialViewportHeight, 0.08, 220);
     camera.rotation.order = 'YXZ';
     scene.add(camera);
 
@@ -1164,7 +1166,7 @@
       powerPreference: 'high-performance'
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.5 : 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initialViewportWidth, initialViewportHeight);
 
     const hemiLight = new THREE.HemisphereLight(0xeef4fa, 0x5c6066, 0.92);
     scene.add(hemiLight);
@@ -3182,11 +3184,21 @@
 
     window.addEventListener('contextmenu', e => e.preventDefault());
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+    const resizeGameViewport = () => {
+      const width = Math.max(1, canvas.clientWidth || window.innerWidth);
+      const height = Math.max(1, canvas.clientHeight || window.innerHeight);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+      renderer.setSize(width, height, false);
+    };
+
+    // Observe the actual iframe canvas dimensions, not only the browser window.
+    if ('ResizeObserver' in window) {
+      const gameViewportObserver = new ResizeObserver(resizeGameViewport);
+      gameViewportObserver.observe(canvas);
+    }
+    window.addEventListener('resize', resizeGameViewport);
+    requestAnimationFrame(resizeGameViewport);
 
     // =========================================================================
     // 14. MAIN ANIMATION & SIMULATION LOOP
