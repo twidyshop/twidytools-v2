@@ -574,7 +574,7 @@ body > .shell > header{
    <div class="games-section-head" id="games-categories"><div><span class="games-eyebrow">FIND YOUR PLAYSTYLE</span><h2>Explore Categories</h2><p>Pilih genre yang paling kamu suka.</p></div><span class="games-count" id="gamesCategoryCount">8 GENRES</span></div>
    <div class="games-category-grid" id="gamesCategoryGrid"><div class="games-loading">Menyiapkan kategori game...</div></div>
    <div class="games-section-head games-popular-head"><div><span class="games-eyebrow">PLAYER FAVORITES</span><h2>Popular Games <span class="games-spark">✦</span></h2><p>Game pilihan dari berbagai kategori.</p></div><span class="games-count">TRENDING</span></div>
-   <div class="games-popular-grid" id="gamesPopularGrid"><div class="games-empty">Memuat game populer...</div></div>
+   <div class="games-popular-wrap" id="gamesPopularWrap"><div class="games-popular-grid" id="gamesPopularGrid"><div class="games-empty">Memuat game populer...</div></div><div class="games-popular-hint" aria-hidden="true"><span>›</span><small>GESER</small></div></div>
   </section>
   <section id="gamesCategoryView" class="games-subview" hidden>
    <button class="games-back" onclick="showGamesHome()">← Semua kategori</button>
@@ -3363,6 +3363,22 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 .games-player-frame:fullscreen iframe#twidyGameFrame,
 .games-player-frame:-webkit-full-screen iframe#twidyGameFrame{z-index:2!important;pointer-events:auto!important;touch-action:auto!important}
 
+/* Mobile cue: make it obvious that more popular games continue to the right. */
+.games-popular-wrap{position:relative;min-width:0}
+.games-popular-hint{display:none}
+@media(max-width:620px){
+  .games-popular-wrap{margin-right:-13px}
+  .games-popular-hint{
+    display:flex;position:absolute;z-index:3;top:2px;right:0;bottom:12px;width:54px;
+    flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:#fff;pointer-events:none;
+    background:linear-gradient(90deg,rgba(10,10,14,0),rgba(10,10,14,.88) 55%,rgba(10,10,14,.96));
+    border-radius:0 12px 12px 0;text-shadow:0 1px 5px rgba(0,0,0,.65);
+  }
+  .games-popular-hint span{font-size:38px;line-height:28px;font-weight:300;animation:popularHintNudge 1.25s ease-in-out infinite}
+  .games-popular-hint small{font-size:8px;letter-spacing:1.4px;font-weight:800;opacity:.9}
+  @keyframes popularHintNudge{0%,100%{transform:translateX(0);opacity:.7}50%{transform:translateX(4px);opacity:1}}
+}
 /* Mobile Popular Games: exactly two visible cards, swipe horizontally for the rest. */
 @media(max-width:620px){
   #gamesPopularGrid.games-popular-grid{
