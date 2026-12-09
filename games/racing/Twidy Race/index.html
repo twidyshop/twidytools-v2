@@ -697,8 +697,7 @@
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
           <div class="font-black text-emerald-300 uppercase tracking-wider mb-1">TOUCH / ANALOG</div>
           <div class="flex justify-between"><span class="font-black text-amber-300">ANALOG</span> <span class="text-slate-200 font-bold">Steer left/right</span></div>
-          <div class="flex justify-between"><span class="font-black text-amber-300">DRIFT</span> <span class="text-slate-200 font-bold">Hold in turn / air trick</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">TURBO</span> <span class="text-slate-200 font-bold">Speed burst</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">ITEM</span> <span class="text-slate-200 font-bold">Use mystery item</span></div>
-        </div>
+          <div class="flex justify-between"><span class="font-black text-amber-300">DRIFT</span> <span class="text-slate-200 font-bold">Hold in turn / air trick</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">TURBO</span> <span class="text-slate-200 font-bold">Speed burst</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">ITEM</span> <span class="text-slate-200 font-bold">Use mystery item</span></div>        </div>
       </div>
 
       <!-- Action Buttons -->
@@ -1397,8 +1396,7 @@
         new THREE.SphereGeometry(2.3, 16, 16),
         new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.28, wireframe: true })
       );      shieldMesh.position.y = 1.2;
-      shieldMesh.visible = false;
-      root.add(shieldMesh);
+      shieldMesh.visible = false;      root.add(shieldMesh);
 
       return { root, bodyGroup, wheels, flames, tail, shieldMesh };
     }
@@ -1745,7 +1743,8 @@
 
         const mesh = createKartMesh(racer);
         mesh.root.position.copy(spawnPos);
-        mesh.root.rotation.y = heading;
+        // Physics heading points along +Z; the kart model's nose is local -Z.
+        mesh.root.rotation.y = heading + Math.PI;
         scene.add(mesh.root);
 
         karts.push({
@@ -2089,7 +2088,8 @@
         k.lastT = newT;
 
         k.mesh.root.position.copy(k.pos);
-        k.mesh.root.rotation.y = k.heading;
+        // Keep the animal's nose aligned with its actual movement direction.
+        k.mesh.root.rotation.y = k.heading + Math.PI;
 
         const targetBodyYaw = k.isDrifting ? k.driftDir * 0.34 : 0;
         const targetBodyRoll = k.isDrifting ? -k.driftDir * 0.16 : -steer * 0.08;
@@ -2097,8 +2097,7 @@
         k.mesh.bodyGroup.rotation.z = THREE.MathUtils.lerp(k.mesh.bodyGroup.rotation.z, targetBodyRoll, dt * 12);
         if (k.trickDoneThisJump && k.airborne) {
           k.mesh.bodyGroup.rotation.x += dt * 14;
-        } else {
-          k.mesh.bodyGroup.rotation.x = THREE.MathUtils.lerp(k.mesh.bodyGroup.rotation.x, 0, dt * 12);
+        } else {          k.mesh.bodyGroup.rotation.x = THREE.MathUtils.lerp(k.mesh.bodyGroup.rotation.x, 0, dt * 12);
         }
 
         k.mesh.wheels.forEach((w, idx) => {
