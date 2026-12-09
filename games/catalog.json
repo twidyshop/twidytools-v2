@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "fps",
+      "name": "FPS",
+      "icon": "🎯",
+      "description": "Aksi cepat, bidik target, dan uji refleksmu.",
+      "glow": "#ef476f"
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "icon": "🕹️",
+      "description": "Game klasik, seru, ringan, dan bikin ketagihan.",
+      "glow": "#ff9f1c"
+    },
+    {
+      "id": "puzzle",
+      "name": "Puzzle",
+      "icon": "🧩",
+      "description": "Asah logika dan pecahkan tantangan unik.",
+      "glow": "#8b5cf6"
+    },
+    {
+      "id": "racing",
+      "name": "Racing",
+      "icon": "🏎️",
+      "description": "Pacuan kecepatan dan jadilah yang tercepat.",
+      "glow": "#22d3ee"
+    },
+    {
+      "id": "adventure",
+      "name": "Adventure",
+      "icon": "🗺️",
+      "description": "Jelajahi dunia baru dan temukan petualangan.",
+      "glow": "#34d399"
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "icon": "🏆",
+      "description": "Tunjukkan skill terbaik di arena olahraga.",
+      "glow": "#f97316"
+    },
+    {
+      "id": "strategy",
+      "name": "Strategy",
+      "icon": "♟️",
+      "description": "Susun taktik dan kalahkan setiap tantangan.",
+      "glow": "#a78bfa"
+    },
+    {
+      "id": "casual",
+      "name": "Casual",
+      "icon": "🎲",
+      "description": "Game santai untuk mengisi waktu luang.",
+      "glow": "#ec4899"
+    }
+  ],
+  "games": []
+}
