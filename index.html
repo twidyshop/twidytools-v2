@@ -3310,18 +3310,19 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 
 /* Mobile game viewport: give the intro screen enough vertical room */
 @media(max-width:700px){
- .games-player-frame{height:clamp(560px,76dvh,920px);min-height:560px;max-height:920px}
+ .games-player-frame{height:clamp(500px,68dvh,780px);min-height:500px;max-height:780px}
 }
 .games-player-frame.is-mobile-fullscreen,
 .games-player-frame:fullscreen,
-.games-player-frame:-webkit-full-screen{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#05091d!important}
+.games-player-frame:-webkit-full-screen{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#05091d!important}
+.games-player-frame iframe{z-index:1!important}
 .games-player-frame.is-mobile-fullscreen iframe,
 .games-player-frame:fullscreen iframe,
-.games-player-frame:-webkit-full-screen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
-.games-fs-exit{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:100000;width:44px;height:44px;border:1px solid #ffffff55;border-radius:14px;background:#111936ed;color:#fff;font:700 23px/1 system-ui;box-shadow:0 5px 22px #0009;cursor:pointer;touch-action:manipulation}
+.games-player-frame:-webkit-full-screen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important}
+.games-fs-exit{display:none;position:absolute!important;top:max(14px,env(safe-area-inset-top))!important;right:max(14px,env(safe-area-inset-right))!important;z-index:2147483647!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;border:2px solid #ffffffaa!important;border-radius:50%!important;background:#24164df5!important;color:#fff!important;font:800 24px/1 system-ui!important;box-shadow:0 5px 24px #000c!important;cursor:pointer!important;touch-action:manipulation!important;pointer-events:auto!important}
 .games-player-frame.is-mobile-fullscreen .games-fs-exit,
 .games-player-frame:fullscreen .games-fs-exit,
-.games-player-frame:-webkit-full-screen .games-fs-exit{display:grid;place-items:center}
+.games-player-frame:-webkit-full-screen .games-fs-exit{display:grid!important;place-items:center!important}
 </style>
 
 
