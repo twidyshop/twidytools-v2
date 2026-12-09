@@ -2428,4 +2428,93 @@
       if (state.status !== 'playing' || document.pointerLockElement !== canvas) return;
       const sens = state.isADS ? 0.0011 : 0.0022;
       player.yaw -= e.movementX * sens;
-      player.pitch -= e.movementY * 
+      player.pitch -= e.movementY * sens;
+    });
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (isTouchDevice || state.status !== 'playing') return;
+      if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+        try { canvas.requestPointerLock(); } catch (err) {}
+      }
+      if (e.button === 0) {
+        keys['Mouse0'] = true;
+        fireWeapon();
+      } else if (e.button === 2) {
+        toggleADS();
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) keys['Mouse0'] = false;
+    });
+
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    window.addEventListener('wheel', (e) => {
+      if (state.status !== 'playing') return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      const next = (state.currentWeaponIdx + dir + 4) % 4;
+      switchWeapon(next);
+    }, { passive: true });
+
+    // Responsive Frame Resize Handler (Supports Iframe Embeds & Orientation Changes)
+    function handleFrameResize() {
+      const fSize = getFrameSize();
+      camera.aspect = fSize.width / fSize.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(fSize.width, fSize.height, false);
+    }
+    window.addEventListener('resize', handleFrameResize);
+    if (typeof ResizeObserver !== 'undefined' && gameFrameEl) {
+      new ResizeObserver(handleFrameResize).observe(gameFrameEl);
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER & SIMULATION LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+    let timerAccumulator = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.status === 'playing') {
+        updatePlayer(dt);
+        updateEnemies(dt);
+        updateTracers(dt);
+        renderMinimap();
+        updateEnemyFloatingTags(now);
+
+        timerAccumulator += dt;
+        if (timerAccumulator >= 1) {
+          timerAccumulator -= 1;
+          state.timeRemaining = Math.max(0, state.timeRemaining - 1);
+          const m = Math.floor(state.timeRemaining / 60);
+          const s = state.timeRemaining % 60;
+          document.getElementById('hud-timer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+          if (state.timeRemaining <= 0) {
+            endMatch(false);
+          }
+        }
+      } else if (state.status === 'start') {
+        // Gentle tactical flyover preview on title screen
+        const t = now * 0.00025;
+        camera.position.set(Math.sin(t) * 18, 9.5, Math.cos(t) * 22);
+        camera.lookAt(0, 1.5, -6);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      handleFrameResize();
+      spawnEnemies();
+      updateHUD();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
+```
