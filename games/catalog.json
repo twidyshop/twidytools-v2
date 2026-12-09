@@ -88,6 +88,16 @@
       "path": "/games/arcade/Into%20the%20Inferno/index.html",
       "popular": false,
       "cover": ""
+    },
+    {
+      "id": "twidys-safari-math",
+      "title": "Twidy's Safari Math",
+      "category": "puzzle",
+      "description": "Petualangan belajar matematika bertema safari dengan tantangan interaktif yang seru.",
+      "icon": "",
+      "path": "/games/puzzle/Twidy%27s%20Safari%20Math/index.html",
+      "popular": false,
+      "cover": "/games/puzzle/Twidy%27s%20Safari%20Math/Twidymath.jpg"
     }
   ]
 }
