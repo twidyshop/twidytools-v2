@@ -3377,7 +3377,23 @@ function playTwidyGameById(id){
  if(!g.path||!g.path.startsWith('/games/')){alert('Path game tidak valid.');return;}
  document.getElementById('gamesHomeView').hidden=true;document.getElementById('gamesCategoryView').hidden=true;document.getElementById('gamesPlayerView').hidden=false;
  document.getElementById('gamesPlayingTitle').textContent=g.title;document.getElementById('gamesPlayingCategory').textContent=((twidyGamesCatalog.categories||[]).find(c=>c.id===g.category)||{}).name||'TWIDY GAMES';
- const loading=document.getElementById('gamesPlayerLoading'),frame=document.getElementById('twidyGameFrame');loading.style.display='flex';frame.onload=()=>{loading.style.display='none';};frame.src=g.path;
+ const loading=document.getElementById('gamesPlayerLoading'),frame=document.getElementById('twidyGameFrame');loading.style.display='flex';frame.onload=()=>{
+  loading.style.display='none';
+  // Mobile Safari/WebView fallback: forward a real touch on the start button
+  // to the game's existing click handler. The game source itself stays untouched.
+  try{
+   const gameDoc=frame.contentDocument;
+   const startButton=gameDoc&&gameDoc.getElementById('btn-start');
+   if(startButton&&!startButton.dataset.twidyTouchBridge){
+    startButton.dataset.twidyTouchBridge='1';
+    startButton.addEventListener('touchend',event=>{
+     event.preventDefault();
+     event.stopPropagation();
+     startButton.click();
+    },{passive:false});
+   }
+  }catch(error){console.warn('Twidy Games touch bridge unavailable:',error);}
+ };frame.src=g.path;
 }
 function closeTwidyGame(){const frame=document.getElementById('twidyGameFrame');frame.src='about:blank';if(currentGamesCategory)showGamesCategory(currentGamesCategory);else{if(location.hash!=='#games')history.pushState(null,'',location.pathname+location.search+'#games');showGamesHome();}}
 let twidyGameScrollPosition=0;
