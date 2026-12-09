@@ -86,7 +86,7 @@
       "description": "Retro space shooter — selamatkan koloni Vega-9 melalui tiga level, hadapi boss, dan kumpulkan power-up.",
       "icon": "🚀",
       "path": "/games/arcade/Into%20the%20Inferno/index.html",
-      "popular": false,
+      "popular": true,
       "cover": ""
     },
     {
@@ -96,7 +96,7 @@
       "description": "Petualangan belajar matematika bertema safari dengan tantangan interaktif yang seru.",
       "icon": "",
       "path": "/games/puzzle/Twidy%27s%20Safari%20Math/index.html",
-      "popular": false,
+      "popular": true,
       "cover": "/games/puzzle/Twidy%27s%20Safari%20Math/Twidymath.jpg"
     }
   ]
