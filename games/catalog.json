@@ -78,6 +78,16 @@
       "path": "/games/racing/Twidy%20Race/index.html",
       "popular": true,
       "cover": ""
+    },
+    {
+      "id": "into-the-inferno",
+      "title": "Into the Inferno",
+      "category": "arcade",
+      "description": "Retro space shooter — selamatkan koloni Vega-9 melalui tiga level, hadapi boss, dan kumpulkan power-up.",
+      "icon": "🚀",
+      "path": "/games/arcade/Into%20the%20Inferno/index.html",
+      "popular": false,
+      "cover": ""
     }
   ]
 }
