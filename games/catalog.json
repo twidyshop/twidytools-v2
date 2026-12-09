@@ -58,5 +58,15 @@
       "glow": "#ec4899"
     }
   ],
-  "games": []
+  "games": [
+    {
+      "id": "twidy-warfare",
+      "title": "Twidy Warfare",
+      "category": "fps",
+      "description": "3D tactical FPS — bertahan di Warehouse District, eliminasi hostiles, dan kuasai arena.",
+      "icon": "🎯",
+      "path": "/games/fps/Twidy%20Warfare/index.html",
+      "popular": true
+    }
+  ]
 }
