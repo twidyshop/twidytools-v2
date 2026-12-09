@@ -3407,6 +3407,72 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
     scroll-snap-align:start!important;
   }
 }
+
+/* Compact landscape hero on phones */
+@media(max-width:620px){
+  #twidyGamesModal .games-hero{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.15fr) minmax(105px,.75fr)!important;
+    align-items:center!important;
+    gap:8px!important;
+    min-height:0!important;
+    padding:15px 0 14px!important;
+  }
+  #twidyGamesModal .games-hero-copy{min-width:0!important}
+  #twidyGamesModal .games-kicker{font-size:8px!important;letter-spacing:1.2px!important}
+  #twidyGamesModal .games-hero h1{
+    font-size:clamp(25px,7vw,34px)!important;
+    line-height:1!important;
+    letter-spacing:-1.5px!important;
+    margin:8px 0!important;
+  }
+  #twidyGamesModal .games-hero-copy>p{
+    font-size:10px!important;
+    line-height:1.4!important;
+    margin:0!important;
+    display:-webkit-box!important;
+    -webkit-line-clamp:2!important;
+    -webkit-box-orient:vertical!important;
+    overflow:hidden!important;
+  }
+  #twidyGamesModal .games-hero-actions{
+    gap:7px!important;
+    margin-top:10px!important;
+  }
+  #twidyGamesModal .games-primary{
+    gap:9px!important;
+    padding:9px 11px!important;
+    border-radius:9px!important;
+    font-size:10px!important;
+  }
+  #twidyGamesModal .games-primary b{font-size:14px!important}
+  #twidyGamesModal .games-no-install{font-size:8px!important}
+  #twidyGamesModal .games-hero-art{
+    display:grid!important;
+    height:128px!important;
+    min-width:0!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  #twidyGamesModal .games-controller{
+    width:88px!important;
+    height:78px!important;
+    border-radius:25px 25px 34px 34px!important;
+    font-size:48px!important;
+  }
+  #twidyGamesModal .games-orbit{width:85%!important;height:65%!important}
+  #twidyGamesModal .orbit-two{height:85%!important}
+  #twidyGamesModal .float-game{width:29px!important;height:29px!important;font-size:15px!important;border-radius:9px!important}
+  #twidyGamesModal .games-art-caption{left:0!important;bottom:-3px!important}
+  #twidyGamesModal .games-art-caption b{font-size:8px!important}
+  #twidyGamesModal .games-art-caption small{font-size:6px!important}
+}
+@media(max-width:380px){
+  #twidyGamesModal .games-hero{grid-template-columns:minmax(0,1.1fr) minmax(92px,.7fr)!important;gap:5px!important}
+  #twidyGamesModal .games-hero h1{font-size:25px!important}
+  #twidyGamesModal .games-hero-art{height:112px!important}
+  #twidyGamesModal .games-controller{width:76px!important;height:68px!important;font-size:42px!important}
+}
 </style>
 
 
