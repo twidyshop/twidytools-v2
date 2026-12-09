@@ -464,6 +464,26 @@ body > .shell > header{
 #twidyScannerModal #actionControlsArea button:last-child{background:#be3456}
 #twidyScannerModal .hidden{display:none!important}
 @media(max-width:600px){#uploadSection #preview-container .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#uploadSection #preview-container .grid>div{padding:8px}#uploadSection #preview-container img{height:155px}#twidyScannerModal>div:first-child{padding:10px 12px}#twidyScannerModal>div:nth-child(2){padding:8px}#twidyScannerModal>div:last-child{padding-left:10px;padding-right:10px}#twidyScannerModal #actionControlsArea button,#twidyScannerModal #cropActionArea button{font-size:12px;padding:11px 7px}}
+
+/* Popular Games: portrait artwork cards + touch-friendly horizontal rail */
+.games-popular-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:40px}
+.games-popular-card{min-width:0;display:flex;flex-direction:column;border:1px solid #ffffff1d;border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#1b2454,#10183b);scroll-snap-align:start}
+.games-popular-art{width:100%;height:auto;aspect-ratio:3/4;display:block;overflow:hidden;background:#111a43}
+.games-popular-art img{display:block;width:100%;height:100%;object-fit:cover}
+.games-popular-info{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px}
+.games-popular-info strong{font-size:14px;line-height:1.3}
+.games-popular-info small{font-size:10px;color:#aebbe4;margin:0}
+.games-play-btn{margin-top:8px}
+@media(max-width:620px){
+ .games-popular-grid{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/2);grid-template-columns:none;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 12px;margin-right:-13px;padding-right:13px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .games-popular-grid::-webkit-scrollbar{display:none}
+ .games-popular-card{width:100%;border-radius:14px}
+ .games-popular-art{aspect-ratio:3/4}
+ .games-popular-info{padding:10px}
+ .games-popular-info strong{font-size:12px}
+ .games-popular-info small{font-size:9px}
+ .games-play-btn{font-size:10px;padding:8px 6px;margin-top:7px}
+}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="application/ld+json">
@@ -3350,8 +3370,8 @@ function renderGamesHome(){
  const categories=twidyGamesCatalog.categories||[],games=twidyGamesCatalog.games||[];
  document.getElementById('gamesCategoryCount').textContent=categories.length+' GENRES';
  document.getElementById('gamesCategoryGrid').innerHTML=categories.map((c,i)=>{const count=games.filter(g=>g.category===c.id).length;return '<button class="games-category-card" style="--glow:'+(c.glow||'#7654ff')+'" onclick="showGamesCategory(\''+gamesSafeText(c.id)+'\')"><span class="games-category-icon">'+(c.icon||'🎮')+'</span><strong>'+gamesSafeText(c.name)+'</strong><small>'+count+' game'+(count===1?'':'s')+' available</small><span class="games-category-arrow">↗</span></button>';}).join('')||'<div class="games-empty">Kategori game akan ditampilkan di sini.</div>';
- const popular=games.filter(g=>g.popular).slice(0,8);
- document.getElementById('gamesPopularGrid').innerHTML=popular.length?popular.map(g=>'<article class="games-popular-card"><div class="games-popular-art">'+(g.cover?'<img src="'+gamesSafeText(g.cover)+'" alt="" style="width:100%;height:100%;object-fit:cover">':(g.icon||gamesIconFallback))+'</div><div class="games-popular-info"><strong>'+gamesSafeText(g.title)+'</strong><small>'+gamesSafeText((categories.find(c=>c.id===g.category)||{}).name||'Games')+'</small><button class="games-play-btn" onclick="playTwidyGameById(\''+gamesSafeText(g.id)+'\')">▶ Mainkan sekarang</button></div></article>').join(''):'<div class="games-empty">Game populer akan muncul di sini setelah kamu menambahkan game ke katalog.<br>Game yang ditandai <b>popular: true</b> akan otomatis tampil di bagian ini.</div>';
+ const popular=categories.map(c=>games.find(g=>g.category===c.id&&g.popular)).filter(Boolean);
+ document.getElementById('gamesPopularGrid').innerHTML=popular.length?popular.map(g=>'<article class="games-popular-card"><div class="games-popular-art">'+(g.cover?'<img src="'+gamesSafeText(g.cover)+'" alt="'+gamesSafeText(g.title)+'" loading="lazy">':'<span class="games-list-placeholder">'+(g.icon||gamesIconFallback)+'</span>')+'</div><div class="games-popular-info"><strong>'+gamesSafeText(g.title)+'</strong><small>'+gamesSafeText((categories.find(c=>c.id===g.category)||{}).name||'Games')+'</small><button class="games-play-btn" onclick="playTwidyGameById(\\''+gamesSafeText(g.id)+'\\')">▶ Mainkan sekarang</button></div></article>').join(''):'<div class="games-empty">Game populer akan muncul setelah ada game yang ditandai popular.</div>';
 }
 function showGamesHome(){
  document.getElementById('gamesHomeView').hidden=false;document.getElementById('gamesCategoryView').hidden=true;document.getElementById('gamesPlayerView').hidden=true;
