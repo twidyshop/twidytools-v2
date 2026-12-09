@@ -41,6 +41,7 @@ export function startArcadeMusic(scene, theme = 'menu') {
   };
 
   const tick = () => {
+    if (context.state !== 'running') return;
     const note = pattern[step % pattern.length];
     if (note > 0) {
       tone(hz(note), 0.145, 'square', 0.11);
