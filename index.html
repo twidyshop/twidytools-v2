@@ -3293,6 +3293,7 @@ function showGamesHome(){
  if(!twidyGamesReady)loadTwidyGames();else renderGamesHome();
 }
 function showGamesCategory(id){
+ if(location.hash!=='#games/category/'+id)history.pushState(null,'',location.pathname+location.search+'#games/category/'+id);
  if(!twidyGamesReady){loadTwidyGames().then(()=>showGamesCategory(id));return;}
  const c=(twidyGamesCatalog.categories||[]).find(x=>x.id===id);if(!c)return;
  currentGamesCategory=id;document.getElementById('gamesHomeView').hidden=true;document.getElementById('gamesCategoryView').hidden=false;document.getElementById('gamesPlayerView').hidden=true;
@@ -3305,13 +3306,14 @@ function renderGamesList(term){
 }
 function filterGamesList(value){renderGamesList(value);}
 function playTwidyGameById(id){
+ if(location.hash!=='#games/play/'+id)history.pushState(null,'',location.pathname+location.search+'#games/play/'+id);
  const g=(twidyGamesCatalog.games||[]).find(x=>x.id===id);if(!g)return;
  if(!g.path||!g.path.startsWith('/games/')){alert('Path game tidak valid.');return;}
  document.getElementById('gamesHomeView').hidden=true;document.getElementById('gamesCategoryView').hidden=true;document.getElementById('gamesPlayerView').hidden=false;
  document.getElementById('gamesPlayingTitle').textContent=g.title;document.getElementById('gamesPlayingCategory').textContent=((twidyGamesCatalog.categories||[]).find(c=>c.id===g.category)||{}).name||'TWIDY GAMES';
  const loading=document.getElementById('gamesPlayerLoading'),frame=document.getElementById('twidyGameFrame');loading.style.display='flex';frame.onload=()=>{loading.style.display='none';};frame.src=g.path;
 }
-function closeTwidyGame(){const frame=document.getElementById('twidyGameFrame');frame.src='about:blank';if(currentGamesCategory)showGamesCategory(currentGamesCategory);else showGamesHome();}
+function closeTwidyGame(){const frame=document.getElementById('twidyGameFrame');frame.src='about:blank';if(currentGamesCategory)showGamesCategory(currentGamesCategory);else{if(location.hash!=='#games')history.pushState(null,'',location.pathname+location.search+'#games');showGamesHome();}}
 function fullscreenTwidyGame(){const el=document.querySelector('.games-player-frame');if(el&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});}
 function showGamesHomeFromCategory(){location.hash='games';}
 document.getElementById('twidyGamesModal').addEventListener('click',e=>{if(e.target.id==='twidyGamesModal')location.hash='home';});
