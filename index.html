@@ -484,6 +484,15 @@ body > .shell > header{
  .games-popular-info small{font-size:9px}
  .games-play-btn{font-size:10px;padding:8px 6px;margin-top:7px}
 }
+
+/* Popular Games final layout: show every selected game, with full portrait artwork. */
+.games-popular-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;gap:14px!important}
+.games-popular-card{min-width:0!important;width:auto!important;display:flex!important;flex-direction:column!important}
+.games-popular-art{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:3/4!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:radial-gradient(circle at 50% 40%,#6551ba77,transparent 65%),linear-gradient(135deg,#1d3671,#25164d)!important}
+.games-popular-art img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.games-popular-art .games-list-placeholder{font-size:clamp(76px,10vw,150px)!important;line-height:1!important;filter:drop-shadow(0 10px 22px #0009)!important}
+@media(max-width:900px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;gap:10px!important;margin-right:0!important;padding:0 0 12px!important}.games-popular-art{aspect-ratio:3/4!important}.games-popular-art .games-list-placeholder{font-size:clamp(76px,22vw,112px)!important}.games-popular-info{padding:10px!important}}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="application/ld+json">
@@ -3460,14 +3469,5 @@ function showGamesHomeFromCategory(){location.hash='games';}
 document.getElementById('twidyGamesModal').addEventListener('click',e=>{if(e.target.id==='twidyGamesModal')location.hash='home';});
 </script>
 
-<
-/* Popular Games final layout: show every selected game, with full portrait artwork. */
-.games-popular-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;gap:14px!important}
-.games-popular-card{min-width:0!important;width:auto!important;display:flex!important;flex-direction:column!important}
-.games-popular-art{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:3/4!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:radial-gradient(circle at 50% 40%,#6551ba77,transparent 65%),linear-gradient(135deg,#1d3671,#25164d)!important}
-.games-popular-art img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
-.games-popular-art .games-list-placeholder{font-size:clamp(76px,10vw,150px)!important;line-height:1!important;filter:drop-shadow(0 10px 22px #0009)!important}
-@media(max-width:900px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:620px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;gap:10px!important;margin-right:0!important;padding:0 0 12px!important}.games-popular-art{aspect-ratio:3/4!important}.games-popular-art .games-list-placeholder{font-size:clamp(76px,22vw,112px)!important}.games-popular-info{padding:10px!important}}
 </body>
 </html>
