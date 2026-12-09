@@ -3308,12 +3308,20 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 }
 
 
-/* Compact mobile game viewport + reliable CSS fullscreen fallback */
+/* Mobile game viewport: give the intro screen enough vertical room */
 @media(max-width:700px){
- .games-player-frame{height:clamp(320px,58dvh,520px);min-height:320px;max-height:520px}
+ .games-player-frame{height:clamp(560px,76dvh,920px);min-height:560px;max-height:920px}
 }
-.games-player-frame.is-mobile-fullscreen{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#05091d!important}
-.games-player-frame.is-mobile-fullscreen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.games-player-frame.is-mobile-fullscreen,
+.games-player-frame:fullscreen,
+.games-player-frame:-webkit-full-screen{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#05091d!important}
+.games-player-frame.is-mobile-fullscreen iframe,
+.games-player-frame:fullscreen iframe,
+.games-player-frame:-webkit-full-screen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.games-fs-exit{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:100000;width:44px;height:44px;border:1px solid #ffffff55;border-radius:14px;background:#111936ed;color:#fff;font:700 23px/1 system-ui;box-shadow:0 5px 22px #0009;cursor:pointer;touch-action:manipulation}
+.games-player-frame.is-mobile-fullscreen .games-fs-exit,
+.games-player-frame:fullscreen .games-fs-exit,
+.games-player-frame:-webkit-full-screen .games-fs-exit{display:grid;place-items:center}
 </style>
 
 
@@ -3361,32 +3369,49 @@ function playTwidyGameById(id){
  const loading=document.getElementById('gamesPlayerLoading'),frame=document.getElementById('twidyGameFrame');loading.style.display='flex';frame.onload=()=>{loading.style.display='none';};frame.src=g.path;
 }
 function closeTwidyGame(){const frame=document.getElementById('twidyGameFrame');frame.src='about:blank';if(currentGamesCategory)showGamesCategory(currentGamesCategory);else{if(location.hash!=='#games')history.pushState(null,'',location.pathname+location.search+'#games');showGamesHome();}}
-async function fullscreenTwidyGame(){
- const el=document.querySelector('.games-player-frame');
- if(!el)return;
- const isFullscreen=()=>document.fullscreenElement===el||document.webkitFullscreenElement===el||el.classList.contains('is-mobile-fullscreen');
- const exitFallback=()=>el.classList.remove('is-mobile-fullscreen');
- if(isFullscreen()){
-  try{
-   if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
-   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
-   else exitFallback();
-  }catch(error){exitFallback();}
-  return;
+function getTwidyGameFrame(){
+ const frame=document.querySelector('.games-player-frame');
+ if(!frame)return null;
+ let exit=frame.querySelector('.games-fs-exit');
+ if(!exit){
+  exit=document.createElement('button');
+  exit.type='button';
+  exit.className='games-fs-exit';
+  exit.setAttribute('aria-label','Keluar dari layar penuh');
+  exit.setAttribute('title','Keluar dari layar penuh');
+  exit.textContent='✕';
+  exit.addEventListener('click',exitTwidyGameFullscreen);
+  frame.appendChild(exit);
  }
+ return frame;
+}
+async function exitTwidyGameFullscreen(){
+ const frame=document.querySelector('.games-player-frame');
+ if(!frame)return;
  try{
-  if(el.requestFullscreen){await el.requestFullscreen();return;}
-  if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();return;}
- }catch(error){/* Use the in-page fullscreen fallback on mobile browsers that deny the Fullscreen API. */}
- el.classList.add('is-mobile-fullscreen');
+  if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
+  else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+ }catch(error){/* Always clear the CSS fallback, even if the browser API rejects. */}
+ frame.classList.remove('is-mobile-fullscreen');
+}
+async function fullscreenTwidyGame(){
+ const frame=getTwidyGameFrame();
+ if(!frame)return;
+ const active=document.fullscreenElement===frame||document.webkitFullscreenElement===frame||frame.classList.contains('is-mobile-fullscreen');
+ if(active){await exitTwidyGameFullscreen();return;}
+ try{
+  if(frame.requestFullscreen){await frame.requestFullscreen();return;}
+  if(frame.webkitRequestFullscreen){frame.webkitRequestFullscreen();return;}
+ }catch(error){/* Fall back to the in-page fullscreen mode on mobile browsers. */}
+ frame.classList.add('is-mobile-fullscreen');
 }
 document.addEventListener('fullscreenchange',()=>{
- const el=document.querySelector('.games-player-frame');
- if(el&&document.fullscreenElement!==el)el.classList.remove('is-mobile-fullscreen');
+ const frame=document.querySelector('.games-player-frame');
+ if(frame&&document.fullscreenElement!==frame)frame.classList.remove('is-mobile-fullscreen');
 });
 document.addEventListener('webkitfullscreenchange',()=>{
- const el=document.querySelector('.games-player-frame');
- if(el&&document.webkitFullscreenElement!==el)el.classList.remove('is-mobile-fullscreen');
+ const frame=document.querySelector('.games-player-frame');
+ if(frame&&document.webkitFullscreenElement!==frame)frame.classList.remove('is-mobile-fullscreen');
 });
 function showGamesHomeFromCategory(){location.hash='games';}
 document.getElementById('twidyGamesModal').addEventListener('click',e=>{if(e.target.id==='twidyGamesModal')location.hash='home';});
