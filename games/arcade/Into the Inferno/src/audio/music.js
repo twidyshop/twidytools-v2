@@ -51,17 +51,18 @@ export function startArcadeMusic(scene, theme = 'menu') {
 
   tick();
   const timer = setInterval(tick, 175);
-  return {
-    stop() {
-      if (stopped) return;
-      stopped = true;
-      clearInterval(timer);
-      try {
-        master.gain.setTargetAtTime(0.0001, context.currentTime, 0.04);
-        setTimeout(() => master.disconnect(), 250);
-      } catch (_) {
-        master.disconnect();
-      }
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    clearInterval(timer);
+    try {
+      master.gain.setTargetAtTime(0.0001, context.currentTime, 0.04);
+      setTimeout(() => master.disconnect(), 250);
+    } catch (_) {
+      master.disconnect();
     }
   };
+  scene.events.once('shutdown', stop);
+  scene.events.once('destroy', stop);
+  return { stop };
 }
