@@ -697,8 +697,7 @@
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
           <div class="font-black text-emerald-300 uppercase tracking-wider mb-1">TOUCH / ANALOG</div>
           <div class="flex justify-between"><span class="font-black text-amber-300">ANALOG</span> <span class="text-slate-200 font-bold">Steer left/right</span></div>
-          <div class="flex justify-between"><span class="font-black text-amber-300">DRIFT</span> <span class="text-slate-200 font-bold">Hold in turn / air trick</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">TURBO</span> <span class="text-slate-200 font-bold">Speed burst</span></div>
-          <div class="flex justify-between"><span class="font-black text-amber-300">ITEM</span> <span class="text-slate-200 font-bold">Use mystery item</span></div>
+          <div class="flex justify-between"><span class="font-black text-amber-300">DRIFT</span> <span class="text-slate-200 font-bold">Hold in turn / air trick</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">TURBO</span> <span class="text-slate-200 font-bold">Speed burst</span></div>          <div class="flex justify-between"><span class="font-black text-amber-300">ITEM</span> <span class="text-slate-200 font-bold">Use mystery item</span></div>
         </div>
       </div>
 
@@ -1329,8 +1328,8 @@
       } else {
         ellipsoid(head, muzzleMat, [0, -0.31, -0.64], [0.31, 0.2, 0.28]);
       }
-      const nose = ellipsoid(head, noseMat, [0, -0.17, -0.89], [0.105, 0.075, 0.07], 16);
-      if (racer.earType === 'rabbit') nose.material = pinkMat;
+      const noseTipMesh = ellipsoid(head, noseMat, [0, -0.17, -0.89], [0.105, 0.075, 0.07], 16);
+      if (racer.earType === 'rabbit') noseTipMesh.material = pinkMat;
 
       // Whiskers are a defining feature for the cat and raccoon.
       if (racer.earType === 'cat' || racer.earType === 'raccoon') {
@@ -1397,8 +1396,7 @@
       const shieldMesh = new THREE.Mesh(
         new THREE.SphereGeometry(2.3, 16, 16),
         new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.28, wireframe: true })
-      );
-      shieldMesh.position.y = 1.2;
+      );      shieldMesh.position.y = 1.2;
       shieldMesh.visible = false;
       root.add(shieldMesh);
 
@@ -2097,7 +2095,6 @@
         const targetBodyRoll = k.isDrifting ? -k.driftDir * 0.16 : -steer * 0.08;
         k.mesh.bodyGroup.rotation.y = THREE.MathUtils.lerp(k.mesh.bodyGroup.rotation.y, targetBodyYaw, dt * 12);
         k.mesh.bodyGroup.rotation.z = THREE.MathUtils.lerp(k.mesh.bodyGroup.rotation.z, targetBodyRoll, dt * 12);
-
         if (k.trickDoneThisJump && k.airborne) {
           k.mesh.bodyGroup.rotation.x += dt * 14;
         } else {
