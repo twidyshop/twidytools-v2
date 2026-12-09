@@ -68,6 +68,16 @@
       "path": "/games/fps/Twidy%20Warfare/index.html",
       "popular": true,
       "cover": "/games/fps/Twidy%20Warfare/twidywarfare.jpg"
+    },
+    {
+      "id": "twidy-race",
+      "title": "Twidy Race",
+      "category": "racing",
+      "description": "3D kart racing di Sunny Circuit — pilih kart, kuasai tikungan, dan rebut podium.",
+      "icon": "🏎️",
+      "path": "/games/racing/Twidy%20Race/index.html",
+      "popular": true,
+      "cover": ""
     }
   ]
 }
