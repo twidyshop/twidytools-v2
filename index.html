@@ -3324,6 +3324,15 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 .games-player-frame.is-mobile-fullscreen .games-fs-exit,
 .games-player-frame:fullscreen .games-fs-exit,
 .games-player-frame:-webkit-full-screen .games-fs-exit{display:grid!important;place-items:center!important}
+
+/* Ensure the game iframe receives all gameplay input; loading UI must never intercept taps. */
+.games-player-frame{position:relative;isolation:isolate}
+.games-player-frame .games-player-loading{z-index:1!important;pointer-events:none!important;touch-action:none!important}
+.games-player-frame iframe#twidyGameFrame{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;border:0!important;z-index:2!important;pointer-events:auto!important;touch-action:auto!important}
+.games-player-frame .games-fs-exit{z-index:3!important}
+.games-player-frame.is-mobile-fullscreen iframe#twidyGameFrame,
+.games-player-frame:fullscreen iframe#twidyGameFrame,
+.games-player-frame:-webkit-full-screen iframe#twidyGameFrame{z-index:2!important;pointer-events:auto!important;touch-action:auto!important}
 </style>
 
 
