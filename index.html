@@ -536,7 +536,6 @@ body > .shell > header{
 
 
 <div id="twidyGamesModal" class="twidy-games-overlay" aria-hidden="true">
- <div class="twidy-games-topbar"><a class="games-brand" href="#games"><span class="games-brand-icon">✦</span><span>TWIDY<span>GAMES</span></span></a><div class="games-top-actions"><span class="games-live"><i></i> GAME ZONE</span><button class="games-close" onclick="location.hash='home'" aria-label="Tutup Games">×</button></div></div>
  <main class="games-content">
   <section id="gamesHomeView">
    <div class="games-hero">
@@ -555,10 +554,10 @@ body > .shell > header{
    <div class="games-list-grid" id="gamesListGrid"></div>
   </section>
   <section id="gamesPlayerView" class="games-subview" hidden>
-   <div class="games-player-toolbar"><button class="games-back" onclick="closeTwidyGame()">← Kembali</button><div><b id="gamesPlayingTitle">Memuat game...</b><small id="gamesPlayingCategory">TWIDY GAMES</small></div><button class="games-fullscreen" onclick="fullscreenTwidyGame()" title="Fullscreen">⛶ <span>Fullscreen</span></button></div>
-   <div class="games-player-frame"><div class="games-player-loading" id="gamesPlayerLoading">🎮<span>Menyiapkan permainan...</span></div><iframe id="twidyGameFrame" title="Twidy Games Player" src="about:blank" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe></div>
+   <div class="games-player-toolbar"><button class="games-back" onclick="closeTwidyGame()">← Kembali</button><div><b id="gamesPlayingTitle">Memuat game...</b><small id="gamesPlayingCategory">GAMEPLAY</small></div><button class="games-fullscreen" onclick="fullscreenTwidyGame()" title="Fullscreen">⛶ <span>Fullscreen</span></button></div>
+   <div class="games-player-frame"><div class="games-player-loading" id="gamesPlayerLoading">🎮<span>Menyiapkan permainan...</span></div><iframe id="twidyGameFrame" title="Twidy Games Player" src="about:blank" allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write" allowfullscreen></iframe></div>
   </section>
-  <footer class="games-footer"><span>✦ TWIDYGAMES</span><span>Powered by TwidyTools · Play something awesome.</span></footer>
+  <footer class="games-footer"><span>✦ GAME LIBRARY</span><span>Powered by TwidyTools · Play something awesome.</span></footer>
  </main>
 </div>
 
@@ -2999,7 +2998,7 @@ function closeBreakRoomGame() {
    document.title=(typeof toolConfig!=='undefined'&&toolConfig[id]?((typeof landingNames!=='undefined'&&landingNames[id])||toolConfig[id].title):'Online Tools')+' — TwidyTools';return;
   }
   window.__twidyRoutedTool='';
-  if(raw==='tools'){showToolList();document.getElementById('uploadSection').classList.add('hidden');setActive('tools');document.title='Online Tools — TwidyTools';return;}if(raw==='games'||raw.startsWith('games/')){const h=document.querySelector('header');const m=document.getElementById('twidyGamesModal');if(h&&m)m.style.setProperty('--twidy-header-height',Math.ceil(h.getBoundingClientRect().height)+'px');m.classList.add('open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('allToolsModal').classList.remove('open');setActive('games');if(raw==='games')showGamesHome();else if(raw.startsWith('games/category/'))showGamesCategory(raw.slice(14));else if(raw.startsWith('games/play/'))playTwidyGameById(raw.slice(11));document.title='Games — TwidyTools';return;}
+  if(raw==='tools'){showToolList();document.getElementById('uploadSection').classList.add('hidden');setActive('tools');document.title='Online Tools — TwidyTools';return;}if(raw==='games'||raw.startsWith('games/')){const m=document.getElementById('twidyGamesModal');m.classList.add('open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('allToolsModal').classList.remove('open');setActive('games');if(raw==='games')showGamesHome();else if(raw.startsWith('games/category/'))showGamesCategory(raw.slice(14));else if(raw.startsWith('games/play/'))playTwidyGameById(raw.slice(11));document.title='Games — TwidyTools';return;}
   const modal=document.getElementById('allToolsModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}const gamesModal=document.getElementById('twidyGamesModal');if(gamesModal){gamesModal.classList.remove('open');gamesModal.setAttribute('aria-hidden','true');}
   document.body.style.overflow='';
   if(raw.startsWith('service/')){
