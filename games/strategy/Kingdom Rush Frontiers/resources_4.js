@@ -348,6 +348,6 @@
     }
 
     }
-    loadPackage({"files": [{"filename": "/towers-hd.plist", "start": 0, "end": 1075898}, {"filename": "/towers-hd.png", "start": 1075898, "end": 5865938}], "remote_package_size": 5865938, "package_uuid": "78bffce6-9e1f-4928-924a-ed718c20cbb6"});
+    loadPackage({"files": [{"filename": "/towers-hd.plist", "start": 0, "end": 1075898}, {"filename": "/towers-hd.png", "start": 1075898, "end": 5865938}], "remote_package_size": 5865938, "package_uuid": "bd4e7c03-8320-4bbe-9f02-394d0cdc3ac2"});
 
   })();
