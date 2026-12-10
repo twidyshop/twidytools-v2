@@ -216,14 +216,19 @@
     /* Compact mode when embedded in PC iframe or short/narrow viewport */
     body.is-embed #app,
     body.is-narrow #app {
-      padding: 8px;
+      padding: 6px 10px 10px;
     }
 
+    body.is-embed header,
     body.is-narrow header {
-      padding: 8px 10px;
+      padding: 6px 10px;
       border-width: 3px;
       border-radius: 1.25rem;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
+    }
+
+    body.is-embed .brand-subtitle {
+      display: none;
     }
 
     body.is-narrow .hero-banner {
@@ -266,6 +271,38 @@
     body.is-narrow .choice-tile-btn {
       padding-top: 10px;
       padding-bottom: 10px;
+      font-size: 1.5rem;
+      border-radius: 1rem;
+    }
+
+    body.is-embed #view-game,
+    body.is-short #view-game {
+      gap: 6px;
+      padding-bottom: 8px;
+    }
+
+    body.is-embed .game-progress-card,
+    body.is-embed .twidy-speech-card,
+    body.is-embed #question-card,
+    body.is-short .game-progress-card,
+    body.is-short .twidy-speech-card,
+    body.is-short #question-card {
+      padding: 8px 12px;
+      border-width: 3px;
+      border-radius: 1.35rem;
+    }
+
+    body.is-embed #visual-arena,
+    body.is-short #visual-arena {
+      min-height: 84px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    body.is-embed .choice-tile-btn,
+    body.is-short .choice-tile-btn {
+      padding-top: 8px;
+      padding-bottom: 8px;
       font-size: 1.5rem;
       border-radius: 1rem;
     }
@@ -627,30 +664,30 @@
       </section>
 
       <!-- Main Question Stage & Interactive Manipulatives -->
-      <section id="question-card" class="flex-1 bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-3.5 sm:p-6 shadow-xl flex flex-col justify-between gap-3 sm:gap-4 w-full">
+      <section id="question-card" class="flex-1 bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-3 sm:p-4 shadow-xl flex flex-col justify-between gap-2 sm:gap-3 w-full">
         <div class="text-center">
-          <h2 id="question-prompt" class="font-display font-bold text-xl sm:text-3xl lg:text-4xl text-amber-950 leading-tight">
+          <h2 id="question-prompt" class="font-display font-bold text-lg sm:text-2xl lg:text-3xl text-amber-950 leading-tight">
             How many zebras do you see?
           </h2>
-          <p id="question-subprompt" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-1">
+          <p id="question-subprompt" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5">
             Tap the animals below to count along! (Counted: <span id="tap-count-readout" class="text-orange-600 font-black">0</span>)
           </p>
         </div>
 
         <!-- Visual Manipulatives Playground -->
-        <div id="visual-arena" class="min-h-[115px] sm:min-h-[165px] bg-gradient-to-b from-emerald-100/80 to-amber-100/80 border-2 border-dashed border-amber-500 rounded-3xl p-2.5 sm:p-5 flex flex-wrap items-center justify-center gap-2 sm:gap-4 w-full">
+        <div id="visual-arena" class="min-h-[96px] sm:min-h-[125px] bg-gradient-to-b from-emerald-100/80 to-amber-100/80 border-2 border-dashed border-amber-500 rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
         </div>
 
         <!-- Answer Controls Header (Multiple Choice vs Keypad Toggle) -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <span class="text-xs sm:text-sm font-extrabold text-amber-900">Choose your answer:</span>
-          <button type="button" id="btn-input-mode" onclick="toggleInputMode()" class="text-xs font-extrabold text-orange-700 hover:text-orange-900 underline flex items-center gap-1 bg-transparent border-0 cursor-pointer min-h-[36px]">
+          <button type="button" id="btn-input-mode" onclick="toggleInputMode()" class="text-xs font-extrabold text-orange-700 hover:text-orange-900 underline flex items-center gap-1 bg-transparent border-0 cursor-pointer min-h-[32px]">
             <span>🔢</span> <span id="input-mode-label">Switch to Number Pad</span>
           </button>
         </div>
 
-        <!-- Option A: 4 Tactile Multiple Choice Tiles -->
-        <div id="choices-grid" class="choices-grid-adaptive grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+        <!-- Option A: 4 Tactile Multiple Choice Tiles (1 row x 4 cols on >= 561px / embed) -->
+        <div id="choices-grid" class="choices-grid-adaptive grid grid-cols-2 min-[561px]:grid-cols-4 gap-2 sm:gap-3 w-full">
         </div>
 
         <!-- Option B: Interactive Number Pad -->
@@ -1662,10 +1699,12 @@
     }
 
     function getIntroSpeech(q) {
+      if (!q) return 'Can you solve this safari puzzle?';
+      const pluralName = (q.animal && q.animal.plural) ? q.animal.plural : 'animals';
       const intros = {
-        counting: `Look at all those ${q.animal.plural}! Tap them one by one to count!`,
-        addition: `Let's put both groups together! How many ${q.animal.plural} in all?`,
-        subtraction: `Some ${q.animal.plural} walked to the watering hole. How many stayed?`,
+        counting: `Look at all those ${pluralName}! Tap them one by one to count!`,
+        addition: `Let's put both groups together! How many ${pluralName} in all?`,
+        subtraction: `Some ${pluralName} walked to the watering hole. How many stayed?`,
         patterns: `Follow the safari pawprints! What number goes on the mystery stone?`
       };
       return intros[q.type] || 'Can you solve this safari puzzle?';
@@ -1830,7 +1869,7 @@
       q.choices.forEach(val => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'choice-tile-btn btn-safari btn-wood py-3.5 sm:py-5 rounded-2xl sm:rounded-3xl font-display font-bold text-2xl sm:text-4xl tracking-wide';
+        btn.className = 'choice-tile-btn btn-safari btn-wood py-2.5 sm:py-3.5 rounded-2xl font-display font-bold text-xl sm:text-3xl tracking-wide';
         btn.textContent = val;
         btn.onclick = () => checkAnswer(val, btn);
         grid.appendChild(btn);
