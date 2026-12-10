@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Twidy Chess 3D: War of Kingdoms</title>
+    <!-- Tailwind CSS untuk UI modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 untuk rendering 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Chess.js untuk logika catur yang valid (skak, skakmat, rokade, promosi) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- Tone.js untuk efek suara pertempuran sintetis tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Mencegah scroll/zoom browser saat menggeser kamera 3D */
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0f19;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        #canvas-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        /* Efek Glassmorphism untuk UI overlay agar ramah embed & mobile */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+        .btn-war {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-war:active {
+            transform: scale(0.94);
+        }
+        /* Animasi getar layar saat terjadi bentrokan / serangan besar */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, 4px); }
+            40% { transform: translate(6px, -4px); }
+            60% { transform: translate(-4px, -3px); }
+            80% { transform: translate(4px, 3px); }
+        }
+        .shake {
+            animation: screenShake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- Kontainer Canvas 3D Utama (Aktif sebagai latar belakang sinematik sejak awal) -->
+    <div id="canvas-container"></div>
+
+    <!-- ========================================================================
+         1. HALAMAN LOADING 3D INTERAKTIF
+         ======================================================================== -->
+    <div id="loading-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-6 bg-slate-950/65 backdrop-blur-sm transition-opacity duration-700">
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 max-w-md w-full text-center border border-amber-400/30 shadow-2xl">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 text-slate-950 text-3xl font-black mb-4 shadow-[0_0_25px_rgba(251,191,36,0.45)] animate-bounce">
+                ♞
+            </div>
+            <h1 class="font-cinzel text-2xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent mb-2">
+                TWIDY CHESS 3D
+            </h1>
+            <p id="loading-tip" class="text-xs sm:text-sm text-slate-300 mb-6 min-h-[20px]">
+                Menyiapkan medan pertempuran & formasi pasukan...
+            </p>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-3 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700 p-0.5 mb-2">
+                <div id="loading-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 transition-all duration-150 shadow-[0_0_12px_#fbbf24]"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-semibold text-amber-300/90">
+                <span>MEMUAT ARENA 3D</span>
+                <span id="loading-percent">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         2. HALAMAN MENU UTAMA & PILIHAN MODE PERMAINAN
+         ======================================================================== -->
+    <div id="main-menu" class="fixed inset-0 z-30 hidden flex-col items-center justify-center p-4 sm:p-6 bg-slate-950/45 backdrop-blur-[2px] transition-opacity duration-500">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/40 shadow-2xl">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold tracking-widest text-amber-300 uppercase mb-3">
+                3D Tactical Battle Arena
+            </div>
+            <h1 class="font-cinzel text-3xl sm:text-5xl font-black tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent mb-2">
+                TWIDY CHESS 3D
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mb-6">
+                Pimpin pasukan kerajaanmu, saksikan bentrokan epik di setiap langkah, dan taklukkan Raja lawan!
+            </p>
+
+            <!-- Pilihan Mode Permainan -->
+            <div class="space-y-3 text-left mb-6">
+                <button onclick="startGameWithMode('ai-normal')" class="btn-war w-full p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-yellow-600/20 hover:from-amber-500/35 hover:to-yellow-600/35 border border-amber-400/50 flex items-center justify-between group">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/30 flex items-center justify-center text-2xl border border-amber-400/40">⚔️</div>
+                        <div>
+                            <div class="font-bold text-sm sm:text-base text-white group-hover:text-amber-300 transition-colors">Pertempuran Solo (Vs AI)</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300">Lawan panglima AI Legiun Obsidian</div>
+                        </div>
+                    </div>
+                    <span class="text-amber-300 font-bold text-lg">→</span>
+                </button>
+
+                <button onclick="startGameWithMode('ai-hard')" class="btn-war w-full p-4 rounded-2xl bg-gradient-to-r from-rose-500/20 to-purple-600/20 hover:from-rose-500/35 hover:to-purple-600/35 border border-rose-400/50 flex items-center justify-between group">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-rose-500/30 flex items-center justify-center text-2xl border border-rose-400/40">🔥</div>
+                        <div>
+                            <div class="font-bold text-sm sm:text-base text-white group-hover:text-rose-300 transition-colors">Mode Panglima Perang (AI Sulit)</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300">Strategi agresif & pertahanan ketat</div>
+                        </div>
+                    </div>
+                    <span class="text-rose-300 font-bold text-lg">→</span>
+                </button>
+
+                <button onclick="startGameWithMode('pvp')" class="btn-war w-full p-4 rounded-2xl bg-gradient-to-r from-sky-500/20 to-indigo-600/20 hover:from-sky-500/35 hover:to-indigo-600/35 border border-sky-400/50 flex items-center justify-between group">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/30 flex items-center justify-center text-2xl border border-sky-400/40">👥</div>
+                        <div>
+                            <div class="font-bold text-sm sm:text-base text-white group-hover:text-sky-300 transition-colors">Duel 2 Pemain (Pass & Play)</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300">Bermain bergantian di satu perangkat</div>
+                        </div>
+                    </div>
+                    <span class="text-sky-300 font-bold text-lg">→</span>
+                </button>
+            </div>
+
+            <!-- Kontrol Suara di Menu -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-700/70 text-xs text-slate-400">
+                <span>💡 Geser layar 3D untuk memutar arena</span>
+                <button id="menu-sound-btn" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-600/50">
+                    🔊 Efek Suara: Aktif
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         3. UI OVERLAY DALAM PERTANDINGAN (HUD ATAS & BAWAH)
+         ======================================================================== -->
+    <!-- UI Overlay Atas: Status Pertempuran & Giliran -->
+    <div id="hud-top" class="fixed top-0 left-0 right-0 z-10 p-2 sm:p-4 pointer-events-none hidden flex-col items-center gap-2">
+        <div class="glass-panel rounded-2xl px-4 py-2 sm:px-6 sm:py-3 flex items-center justify-between w-full max-w-2xl pointer-events-auto">
+            <!-- Kubu Kerajaan Cahaya (Putih) -->
+            <div id="badge-white" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 transition-all">
+                <div class="w-3 h-3 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]"></div>
+                <div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-200/80 font-semibold">Legiun Emas</div>
+                    <div class="text-xs sm:text-sm font-bold text-white" id="white-role-label">Putih (Anda)</div>
+                </div>
+            </div>
+
+            <!-- Status Tengah / Log Aksi -->
+            <div class="text-center px-2">
+                <h1 class="font-cinzel text-sm sm:text-lg font-black tracking-wider bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent">
+                    TWIDY CHESS 3D
+                </h1>
+                <div id="game-status" class="text-[11px] sm:text-xs font-semibold text-emerald-400 mt-0.5">
+                    Giliran Legiun Emas
+                </div>
+            </div>
+
+            <!-- Kubu Kerajaan Kegelapan (Hitam) -->
+            <div id="badge-black" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700 transition-all opacity-60">
+                <div class="text-right">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider text-rose-300/80 font-semibold" id="black-role-label">Legiun Obsidian (AI)</div>
+                    <div class="text-xs sm:text-sm font-bold text-white">Hitam</div>
+                </div>
+                <div class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]"></div>
+            </div>
+        </div>
+
+        <!-- Banner Narasi Pertempuran (Muncul saat gerakan/pertarungan) -->
+        <div id="battle-banner" class="glass-panel px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-amber-300 opacity-0 transition-opacity duration-300 pointer-events-none">
+            Pasukan bersiap di medan laga!
+        </div>
+    </div>
+
+    <!-- UI Overlay Bawah: Kontrol Kamera, Mode Game & Aksi -->
+    <div id="hud-bottom" class="fixed bottom-0 left-0 right-0 z-10 p-2 sm:p-4 pointer-events-none hidden justify-center">
+        <div class="glass-panel rounded-2xl p-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 pointer-events-auto max-w-full">
+            <!-- Kembali ke Menu Utama -->
+            <button id="btn-menu" class="btn-war px-3 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-indigo-400/30">
+                <span>🏰</span> <span>Menu</span>
+            </button>
+
+            <!-- Reset Kamera -->
+            <button id="btn-cam" class="btn-war px-3 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-slate-500/30">
+                <span>🎥</span> <span class="hidden sm:inline">Sudut Kamera</span><span class="sm:hidden">Kamera</span>
+            </button>
+
+            <!-- Toggle Suara -->
+            <button id="btn-sound" class="btn-war px-3 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-slate-500/30">
+                <span id="sound-icon">🔊</span> <span class="hidden sm:inline">Suara</span>
+            </button>
+
+            <!-- Undo / Mundur -->
+            <button id="btn-undo" class="btn-war px-3 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-amber-400/30">
+                <span>↩️</span> <span>Undo</span>
+            </button>
+
+            <!-- Mulai Ulang -->
+            <button id="btn-reset" class="btn-war px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-rose-400/30">
+                <span>🔄</span> <span>Ulang</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Promosi Pion -->
+    <div id="promotion-modal" class="fixed inset-0 z-30 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border border-amber-400/40">
+            <h2 class="font-cinzel text-xl font-bold text-amber-300 mb-2">Promosi Prajurit!</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mb-5">Prajuritmu menembus garis pertahanan musuh. Pilih gelar barunya:</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectPromotion('q')" class="btn-war p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 font-bold text-sm">👑 Ratu Penyihir</button>
+                <button onclick="selectPromotion('n')" class="btn-war p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 font-bold text-sm">🐎 Kavaleri Berat</button>
+                <button onclick="selectPromotion('r')" class="btn-war p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 font-bold text-sm">🏰 Menara Ketapel</button>
+                <button onclick="selectPromotion('b')" class="btn-war p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 font-bold text-sm">🔮 Pendeta Perang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Akhir Pertandingan (Skakmat / Remis) -->
+    <div id="gameover-modal" class="fixed inset-0 z-30 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border border-amber-400/50 shadow-2xl">
+            <div class="text-4xl mb-3">🏆</div>
+            <h2 id="gameover-title" class="font-cinzel text-2xl sm:text-3xl font-black text-amber-300 mb-2">KEMENANGAN MUTLAK!</h2>
+            <p id="gameover-desc" class="text-sm text-slate-300 mb-6">Raja musuh telah ditumbangkan di medan pertempuran.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="resetGame()" class="btn-war flex-1 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg">
+                    Main Lagi
+                </button>
+                <button onclick="returnToMenu()" class="btn-war flex-1 py-3.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm sm:text-base border border-slate-500/40">
+                    Pilih Mode
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * TWIDY CHESS 3D - ENGINE & LOGIKA PERTEMPURAN
+         * ============================================================================
+         */
+
+        // --- Konfigurasi Global & State ---
+        const BOARD_SIZE = 8;
+        const TILE_SIZE = 2.0;
+        const BOARD_OFFSET = (BOARD_SIZE * TILE_SIZE) / 2 - TILE_SIZE / 2;
+
+        let chess = new Chess();
+        let gameScreen = 'loading'; // 'loading' | 'menu' | 'playing'
+        let gameMode = 'ai-normal'; // 'ai-normal' | 'ai-hard' | 'pvp'
+        let vsAI = true;
+        let aiDifficulty = 'normal';
+        let soundEnabled = true;
+        let isAnimating = false;
+        let selectedSquare = null;
+        let validMoves = [];
+        let pendingPromotion = null;
+
+        // Variabel Three.js
+        let scene, camera, renderer, raycaster, mouse;
+        let boardGroup, piecesGroup, highlightGroup, effectsGroup;
+        let pieceMeshes = {}; // Map koordinat 'e2' -> THREE.Group bidak
+        let tileMeshes = {};  // Map koordinat 'e2' -> THREE.Mesh ubin
+        let particles = [];   // Array partikel ledakan/debu/sihir
+        let activeAnimations = []; // Antrean animasi pergerakan & pertarungan
+
+        // Kontrol Kamera Orbit Kustom (Responsif untuk Mouse & Sentuhan Layar Mobile)
+        let camState = {
+            theta: 0,           // Sudut horizontal
+            phi: Math.PI / 3.1, // Sudut vertikal
+            radius: 19.5,       // Jarak kamera
+            targetTheta: 0,
+            targetPhi: Math.PI / 3.1,
+            targetRadius: 19.5,
+            isDragging: false,
+            prevX: 0,
+            prevY: 0,
+            pinchDist: 0,
+            dragMoved: false
+        };
+
+        // --- Sistem Audio Sintetis (Tone.js) ---
+        let synthClash, synthMagic, synthStep, synthBoom;
+        function initAudio() {
+            try {
+                synthStep = new Tone.MembraneSynth({
+                    pitchDecay: 0.05,
+                    octaves: 2,
+                    envelope: { attack: 0.001, decay: 0.15, sustain: 0 }
+                }).toDestination();
+                synthStep.volume.value = -12;
+
+                synthClash = new Tone.MetalSynth({
+                    frequency: 280,
+                    envelope: { attack: 0.001, decay: 0.35, release: 0.1 },
+                    harmonicity: 5.1,
+                    modulationIndex: 32,
+                    resonance: 4000,
+                    octaves: 1.5
+                }).toDestination();
+                synthClash.volume.value = -8;
+
+                synthMagic = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.4, sustain: 0.1, release: 0.5 }
+                }).toDestination();
+                synthMagic.volume.value = -10;
+
+                synthBoom = new Tone.NoiseSynth({
+                    noise: { type: 'brown' },
+                    envelope: { attack: 0.01, decay: 0.5, sustain: 0 }
+                }).toDestination();
+                synthBoom.volume.value = -6;
+            } catch (e) {
+                console.warn("Audio belum siap:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (Tone.context.state !== 'running') {
+                Tone.start();
+            }
+            if (!synthStep) initAudio();
+            try {
+                const now = Tone.now();
+                if (type === 'step') synthStep.triggerAttackRelease("C2", "16n", now);
+                if (type === 'horse') {
+                    synthStep.triggerAttackRelease("G2", "16n", now);
+                    synthStep.triggerAttackRelease("D2", "16n", now + 0.12);
+                }
+                if (type === 'clash') {
+                    synthClash.triggerAttackRelease("16n", now);
+                    synthBoom.triggerAttackRelease("8n", now + 0.05);
+                }
+                if (type === 'magic') {
+                    synthMagic.triggerAttackRelease(["C5", "E5", "G5", "B5"], "8n", now);
+                }
+                if (type === 'boom') {
+                    synthBoom.triggerAttackRelease("4n", now);
+                }
+            } catch (e) {}
+        }
+
+        // --- Inisialisasi Scene 3D ---
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b0f19);
+            scene.fog = new THREE.FogExp2(0x0b0f19, 0.018);
+
+            // Kamera
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            updateCameraPosition(true);
+
+            // Renderer dengan bayangan lembut
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Dramatis Medan Perang
+            const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            dirLight.position.set(12, 22, 14);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 50;
+            const d = 12;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+
+            // Cahaya aksen dari dua kubu (Emas vs Merah Obsidian)
+            const goldRimLight = new THREE.PointLight(0xf59e0b, 0.7, 30);
+            goldRimLight.position.set(0, 6, 12);
+            scene.add(goldRimLight);
+
+            const crimsonRimLight = new THREE.PointLight(0xe11d48, 0.7, 30);
+            crimsonRimLight.position.set(0, 6, -12);
+            scene.add(crimsonRimLight);
+
+            // Grup Objek
+            boardGroup = new THREE.Group();
+            piecesGroup = new THREE.Group();
+            highlightGroup = new THREE.Group();
+            effectsGroup = new THREE.Group();
+            scene.add(boardGroup, piecesGroup, highlightGroup, effectsGroup);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            buildBattlefieldBoard();
+            syncBoardPieces();
+            setupEventListeners();
+        }
+
+        // --- Membangun Papan Catur Medan Perang ---
+        function buildBattlefieldBoard() {
+            // Alas Benteng Batu di bawah papan
+            const baseGeo = new THREE.BoxGeometry(BOARD_SIZE * TILE_SIZE + 2.2, 0.8, BOARD_SIZE * TILE_SIZE + 2.2);
+            const baseMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.7,
+                metalness: 0.3
+            });
+            const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.y = -0.55;
+            baseMesh.receiveShadow = true;
+            boardGroup.add(baseMesh);
+
+            // Bingkai Emas/Perunggu
+            const trimGeo = new THREE.BoxGeometry(BOARD_SIZE * TILE_SIZE + 1.4, 0.3, BOARD_SIZE * TILE_SIZE + 1.4);
+            const trimMat = new THREE.MeshStandardMaterial({
+                color: 0xb45309,
+                roughness: 0.35,
+                metalness: 0.8
+            });
+            const trimMesh = new THREE.Mesh(trimGeo, trimMat);
+            trimMesh.position.y = -0.22;
+            boardGroup.add(trimMesh);
+
+            const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+            const lightTileMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                roughness: 0.35,
+                metalness: 0.1
+            });
+            const darkTileMat = new THREE.MeshStandardMaterial({
+                color: 0x334155,
+                roughness: 0.5,
+                metalness: 0.2
+            });
+
+            const tileGeo = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.25, TILE_SIZE * 0.98);
+
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const isLight = (row + col) % 2 === 0;
+                    const tile = new THREE.Mesh(tileGeo, isLight ? lightTileMat : darkTileMat);
+                    const pos = squareToWorld(files[col] + (8 - row));
+                    tile.position.set(pos.x, -0.05, pos.z);
+                    tile.receiveShadow = true;
+
+                    const sqName = files[col] + (8 - row);
+                    tile.userData = { square: sqName };
+                    boardGroup.add(tile);
+                    tileMeshes[sqName] = tile;
+                }
+            }
+        }
+
+        // --- Pembuat Model 3D Pasukan Perang (Procedural Detailed Geometry) ---
+        function createArmyUnitMesh(type, color) {
+            const unitGroup = new THREE.Group();
+            const isWhite = color === 'w';
+
+            // Material Armor & Aksen Kerajaan
+            const primaryMat = new THREE.MeshStandardMaterial({
+                color: isWhite ? 0xf8fafc : 0x1e1b2e,
+                roughness: 0.3,
+                metalness: 0.5
+            });
+            const trimMat = new THREE.MeshStandardMaterial({
+                color: isWhite ? 0xf59e0b : 0xe11d48,
+                roughness: 0.25,
+                metalness: 0.85,
+                emissive: isWhite ? 0x78350f : 0x881337,
+                emissiveIntensity: 0.25
+            });
+            const steelMat = new THREE.MeshStandardMaterial({
+                color: 0xcbd5e1,
+                roughness: 0.2,
+                metalness: 0.9
+            });
+
+            // Alas Pasukan (Pedestal)
+            const pedGeo = new THREE.CylinderGeometry(0.68, 0.76, 0.18, 24);
+            const pedMesh = new THREE.Mesh(pedGeo, trimMat);
+            pedMesh.position.y = 0.15;
+            pedMesh.castShadow = true;
+            pedMesh.receiveShadow = true;
+            unitGroup.add(pedMesh);
+
+            // Arah menghadap musuh (Putih menghadap -Z, Hitam menghadap +Z)
+            const facingDir = isWhite ? 1 : -1;
+            const bodyHolder = new THREE.Group();
+            unitGroup.add(bodyHolder);
+
+            if (type === 'p') {
+                // PION: Prajurit Infanteri Perisai & Tombak
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.75, 12), primaryMat);
+                torso.position.y = 0.6;
+                torso.castShadow = true;
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), steelMat);
+                head.position.y = 1.1;
+                head.castShadow = true;
+
+                const crest = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.32), trimMat);
+                crest.position.y = 1.28;
+
+                // Perisai
+                const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.08, 12), trimMat);
+                shield.rotation.x = Math.PI / 2;
+                shield.position.set(-0.28, 0.65, -0.25);
+
+                // Tombak
+                const spearShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.65, 8), trimMat);
+                spearShaft.position.set(0.34, 0.95, -0.1);
+                spearShaft.rotation.x = -0.2;
+
+                const spearTip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 8), steelMat);
+                spearTip.position.set(0.34, 1.82, -0.28);
+                spearTip.rotation.x = -0.2;
+
+                bodyHolder.add(torso, head, crest, shield, spearShaft, spearTip);
+            } 
+            else if (type === 'n') {
+                // KUDA (KNIGHT): Kavaleri Berkuda Lapis Baja
+                // Badan Kuda
+                const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.95), primaryMat);
+                horseBody.position.set(0, 0.65, 0);
+                horseBody.castShadow = true;
+
+                // Leher & Kepala Kuda
+                const horseNeck = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.55, 0.34), primaryMat);
+                horseNeck.position.set(0, 1.0, -0.35);
+                horseNeck.rotation.x = -0.45;
+                horseNeck.castShadow = true;
+
+                const horseHead = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.48), trimMat);
+                horseHead.position.set(0, 1.25, -0.52);
+                horseHead.rotation.x = 0.25;
+
+                // 4 Kaki Kuda
+                const legGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.45, 8);
+                const legPositions = [[-0.16, 0.35, -0.32], [0.16, 0.35, -0.32], [-0.16, 0.35, 0.32], [0.16, 0.35, 0.32]];
+                legPositions.forEach(p => {
+                    const leg = new THREE.Mesh(legGeo, steelMat);
+                    leg.position.set(...p);
+                    bodyHolder.add(leg);
+                });
+
+                // Penunggang Kavaleri & Tombak Jousting
+                const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.55, 10), trimMat);
+                rider.position.set(0, 1.12, 0.05);
+                const riderHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), steelMat);
+                riderHead.position.set(0, 1.5, 0.05);
+
+                const lance = new THREE.Mesh(new THREE.ConeGeometry(0.08, 1.4, 8), steelMat);
+                lance.rotation.x = -Math.PI / 2.2;
+                lance.position.set(0.28, 1.15, -0.65);
+
+                bodyHolder.add(horseBody, horseNeck, horseHead, rider, riderHead, lance);
+            }
+            else if (type === 'r') {
+                // BENTENG (ROOK): Menara Pengepungan & Meriam Energi
+                const towerBase = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.15, 0.88), primaryMat);
+                towerBase.position.y = 0.8;
+                towerBase.castShadow = true;
+
+                const topCrown = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.28, 1.02), trimMat);
+                topCrown.position.y = 1.48;
+                topCrown.castShadow = true;
+
+                // Meriam Pengepung di bagian depan
+                const cannon = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.65, 12), steelMat);
+                cannon.rotation.x = Math.PI / 2;
+                cannon.position.set(0, 1.15, -0.45);
+
+                // Pilar sudut
+                [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]].forEach(([x, z]) => {
+                    const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.2), primaryMat);
+                    merlon.position.set(x, 1.72, z);
+                    bodyHolder.add(merlon);
+                });
+
+                bodyHolder.add(towerBase, topCrown, cannon);
+            }
+            else if (type === 'b') {
+                // GAJAH / MENTERI (BISHOP): Pendeta Penyihir Pertempuran
+                const robe = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.45, 16), primaryMat);
+                robe.position.y = 0.95;
+                robe.castShadow = true;
+
+                const hood = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 16), trimMat);
+                hood.position.y = 1.75;
+
+                // Tongkat Sihir Kristal Melayang
+                const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.85, 8), steelMat);
+                staff.position.set(0.38, 1.1, -0.15);
+
+                const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), trimMat);
+                orb.position.set(0.38, 2.1, -0.15);
+
+                bodyHolder.add(robe, hood, staff, orb);
+            }
+            else if (type === 'q') {
+                // RATU (QUEEN): Panglima Agung Mahkota Bercahaya
+                const gown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.52, 1.65, 20), primaryMat);
+                gown.position.y = 1.05;
+                gown.castShadow = true;
+
+                const armorChest = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.5, 16), trimMat);
+                armorChest.position.y = 1.65;
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), steelMat);
+                head.position.y = 2.08;
+
+                const crown = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 8, 16), trimMat);
+                crown.rotation.x = Math.PI / 2;
+                crown.position.y = 2.28;
+
+                // Pedang Besar Energi
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.45, 0.22), steelMat);
+                blade.position.set(0.44, 1.35, -0.2);
+                blade.rotation.x = -0.25;
+
+                bodyHolder.add(gown, armorChest, head, crown, blade);
+            }
+            else if (type === 'k') {
+                // RAJA (KING): Kaisar Tertinggi Kerajaan
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.54, 1.8, 16), primaryMat);
+                body.position.y = 1.12;
+                body.castShadow = true;
+
+                const cape = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.55, 0.12), trimMat);
+                cape.position.set(0, 1.05, 0.35);
+                cape.rotation.x = 0.15;
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), steelMat);
+                head.position.y = 2.2;
+
+                // Mahkota Salib Kerajaan
+                const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.2, 12), trimMat);
+                crownBase.position.y = 2.45;
+                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.32, 0.07), trimMat);
+                crossV.position.y = 2.68;
+                const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.07), trimMat);
+                crossH.position.y = 2.68;
+
+                bodyHolder.add(body, cape, head, crownBase, crossV, crossH);
+            }
+
+            // Putar arah hadap sesuai kubu (Hitam menghadap ke depan/+Z)
+            if (!isWhite) {
+                bodyHolder.rotation.y = Math.PI;
+            }
+
+            unitGroup.userData = {
+                type: type,
+                color: color,
+                bodyHolder: bodyHolder
+            };
+
+            return unitGroup;
+        }
+
+        // --- Konversi Koordinat Catur ('e4') ke Dunia 3D (x, z) ---
+        function squareToWorld(sq) {
+            const col = sq.charCodeAt(0) - 'a'.charCodeAt(0);
+            const row = 8 - parseInt(sq[1]);
+            return new THREE.Vector3(
+                col * TILE_SIZE - BOARD_OFFSET,
+                0,
+                row * TILE_SIZE - BOARD_OFFSET
+            );
+        }
+
+        // --- Sinkronisasi Seluruh Bidak dengan State Chess.js ---
+        function syncBoardPieces() {
+            // Bersihkan mesh bidak lama
+            while (piecesGroup.children.length > 0) {
+                piecesGroup.remove(piecesGroup.children[0]);
+            }
+            pieceMeshes = {};
+
+            const board = chess.board();
+            const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cell = board[r][c];
+                    if (cell) {
+                        const sq = files[c] + (8 - r);
+                        const mesh = createArmyUnitMesh(cell.type, cell.color);
+                        const pos = squareToWorld(sq);
+                        mesh.position.copy(pos);
+                        piecesGroup.add(mesh);
+                        pieceMeshes[sq] = mesh;
+                    }
+                }
+            }
+        }
+
+        // --- Visualisasi Indikator Langkah Valid & Bidak Terpilih ---
+        function clearHighlights() {
+            while (highlightGroup.children.length > 0) {
+                highlightGroup.remove(highlightGroup.children[0]);
+            }
+        }
+
+        function showHighlights(fromSq, moves) {
+            clearHighlights();
+
+            // Sorot kotak asal
+            const originPos = squareToWorld(fromSq);
+            const originRing = new THREE.Mesh(
+                new THREE.RingGeometry(0.65, 0.85, 32),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+            );
+            originRing.rotation.x = -Math.PI / 2;
+            originRing.position.set(originPos.x, 0.1, originPos.z);
+            highlightGroup.add(originRing);
+
+            // Sorot kotak tujuan
+            moves.forEach(m => {
+                const targetPos = squareToWorld(m.to);
+                const isCapture = m.captured || m.flags.includes('e');
+
+                if (isCapture) {
+                    // Target Serangan (Lingkaran Merah Berdenyut)
+                    const attackRing = new THREE.Mesh(
+                        new THREE.RingGeometry(0.55, 0.88, 4),
+                        new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide })
+                    );
+                    attackRing.rotation.x = -Math.PI / 2;
+                    attackRing.position.set(targetPos.x, 0.12, targetPos.z);
+                    highlightGroup.add(attackRing);
+                } else {
+                    // Langkah Maju (Cakram Biru/Emas)
+                    const moveDot = new THREE.Mesh(
+                        new THREE.CircleGeometry(0.32, 24),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 })
+                    );
+                    moveDot.rotation.x = -Math.PI / 2;
+                    moveDot.position.set(targetPos.x, 0.1, targetPos.z);
+                    highlightGroup.add(moveDot);
+                }
+            });
+        }
+
+        // --- Sistem Efek Partikel Pertempuran ---
+        function spawnBattleParticles(position, colorHex, count = 28, speedScale = 1) {
+            const geo = new THREE.DodecahedronGeometry(0.11, 0);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+
+            for (let i = 0; i < count; i++) {
+                const p = new THREE.Mesh(geo, mat);
+                p.position.copy(position);
+                p.position.y += 0.7 + Math.random() * 0.6;
+
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (0.06 + Math.random() * 0.14) * speedScale;
+                p.userData = {
+                    vx: Math.cos(angle) * speed,
+                    vy: (0.08 + Math.random() * 0.16) * speedScale,
+                    vz: Math.sin(angle) * speed,
+                    life: 1.0,
+                    decay: 0.02 + Math.random() * 0.02
+                };
+                effectsGroup.add(p);
+                particles.push(p);
+            }
+        }
+
+        function triggerScreenShake() {
+            const container = document.getElementById('canvas-container');
+            container.classList.remove('shake');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('shake');
+        }
+
+        function showBanner(text) {
+            const banner = document.getElementById('battle-banner');
+            banner.textContent = text;
+            banner.style.opacity = '1';
+            clearTimeout(banner._timer);
+            banner._timer = setTimeout(() => {
+                banner.style.opacity = '0';
+            }, 2400);
+        }
+
+        // --- ANIMASI GERAKAN PASUKAN & PERTARUNGAN EPIC ---
+        function executeAnimatedMove(moveObj, onComplete) {
+            isAnimating = true;
+            clearHighlights();
+
+            const attackerMesh = pieceMeshes[moveObj.from];
+            const defenderMesh = pieceMeshes[moveObj.to];
+            const startPos = squareToWorld(moveObj.from);
+            const endPos = squareToWorld(moveObj.to);
+
+            if (!attackerMesh) {
+                isAnimating = false;
+                if (onComplete) onComplete();
+                return;
+            }
+
+            // Arahkan pasukan penyerang menghadap target
+            const dx = endPos.x - startPos.x;
+            const dz = endPos.z - startPos.z;
+            const targetAngle = Math.atan2(-dx, -dz);
+            const bodyHolder = attackerMesh.userData.bodyHolder;
+            bodyHolder.rotation.y = targetAngle;
+
+            const isCapture = Boolean(defenderMesh || moveObj.flags.includes('e'));
+            const unitType = moveObj.piece;
+
+            // Tampilkan narasi pasukan
+            const unitNames = { p: 'Infanteri', n: 'Kavaleri Berkuda', r: 'Menara Pengepung', b: 'Pendeta Sihir', q: 'Ratu Panglima', k: 'Raja' };
+            if (isCapture) {
+                showBanner(`⚔️ ${unitNames[unitType]} menyerbu dan menghancurkan ${unitNames[moveObj.captured || 'p']} lawan!`);
+            } else {
+                showBanner(`🛡️ ${unitNames[unitType]} bergerak menuju petak ${moveObj.to.toUpperCase()}`);
+            }
+
+            // Konfigurasi animasi spesifik per jenis unit pasukan
+            const duration = isCapture ? 850 : 550;
+            const startTime = performance.now();
+            let impactTriggered = false;
+
+            if (unitType === 'n') playSound('horse');
+            else playSound('step');
+
+            activeAnimations.push({
+                update: (now) => {
+                    const elapsed = now - startTime;
+                    const t = Math.min(elapsed / duration, 1);
+
+                    // Easing halus
+                    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+                    // Interpolasi posisi dasar
+                    attackerMesh.position.x = startPos.x + (endPos.x - startPos.x) * ease;
+                    attackerMesh.position.z = startPos.z + (endPos.z - startPos.z) * ease;
+
+                    // Animasi khas masing-masing pasukan perang!
+                    if (unitType === 'n') {
+                        // KAVALERI: Melompat tinggi melintasi medan perang & menukik menyerang
+                        const jumpHeight = Math.sin(t * Math.PI) * 2.4;
+                        attackerMesh.position.y = jumpHeight;
+                        bodyHolder.rotation.x = Math.sin(t * Math.PI * 2) * 0.35;
+                    } 
+                    else if (unitType === 'p') {
+                        // INFANTERI: Berbaris tegap & menusukkan tombak saat mendekati musuh
+                        attackerMesh.position.y = Math.abs(Math.sin(t * Math.PI * 4)) * 0.18;
+                        if (isCapture && t > 0.6) {
+                            bodyHolder.rotation.x = -Math.sin((t - 0.6) * Math.PI * 2.5) * 0.45;
+                        }
+                    } 
+                    else if (unitType === 'r') {
+                        // MENARA PENGEPUNG: Meluncur berat menggetarkan tanah
+                        attackerMesh.position.y = Math.abs(Math.sin(t * Math.PI * 6)) * 0.08;
+                        bodyHolder.rotation.z = Math.sin(t * Math.PI * 6) * 0.06;
+                    } 
+                    else if (unitType === 'b' || unitType === 'q') {
+                        // PENYIHIR / RATU: Melayang anggun dengan aura energi
+                        attackerMesh.position.y = Math.sin(t * Math.PI) * 0.75;
+                        bodyHolder.rotation.y = targetAngle + t * Math.PI * 2;
+                    } 
+                    else if (unitType === 'k') {
+                        // RAJA: Langkah berwibawa
+                        attackerMesh.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * 0.22;
+                    }
+
+                    // Momen bentrokan / pertarungan saat t >= 0.75
+                    if (isCapture && t >= 0.72 && !impactTriggered) {
+                        impactTriggered = true;
+                        playSound(unitType === 'b' || unitType === 'q' ? 'magic' : 'clash');
+                        triggerScreenShake();
+
+                        // Efek partikel sesuai jenis pasukan penyerang
+                        const fxColor = unitType === 'b' ? 0x38bdf8 : (unitType === 'q' ? 0xfacc15 : 0xf43f5e);
+                        spawnBattleParticles(endPos, fxColor, 36, 1.3);
+                        spawnBattleParticles(endPos, 0xfbbf24, 20, 0.9);
+
+                        // Animasi terpental / hancurnya bidak lawan
+                        if (defenderMesh) {
+                            piecesGroup.remove(defenderMesh);
+                        } else if (moveObj.flags.includes('e')) {
+                            // En passant capture
+                            const epSq = moveObj.to[0] + moveObj.from[1];
+                            if (pieceMeshes[epSq]) piecesGroup.remove(pieceMeshes[epSq]);
+                        }
+                    }
+
+                    if (t >= 1) {
+                        // Kembalikan orientasi & posisi tegak lurus
+                        attackerMesh.position.set(endPos.x, 0, endPos.z);
+                        bodyHolder.rotation.set(0, moveObj.color === 'w' ? 0 : Math.PI, 0);
+
+                        // Terapkan langkah pada engine chess.js & sinkronkan (menangani rokade & promosi)
+                        chess.move(moveObj);
+                        syncBoardPieces();
+                        updateGameUI();
+
+                        isAnimating = false;
+                        if (onComplete) onComplete();
+                        return true; // Hapus dari antrean animasi
+                    }
+                    return false;
+                }
+            });
+        }
+
+        // --- Interaksi Klik / Ketuk pada Papan 3D ---
+        function handleBoardTap(clientX, clientY) {
+            if (gameScreen !== 'playing') return;
+            if (isAnimating || chess.game_over() || pendingPromotion) return;
+            if (vsAI && chess.turn() === 'b') return; // Tunggu giliran AI
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            // Cek perpotongan raycaster dengan ubin papan
+            const tilesArray = Object.values(tileMeshes);
+            const intersects = raycaster.intersectObjects(tilesArray);
+
+            if (intersects.length > 0) {
+                const clickedSq = intersects[0].object.userData.square;
+                onSquareSelected(clickedSq);
+            }
+        }
+
+        function onSquareSelected(sq) {
+            // Cek apakah kotak yang diklik adalah tujuan langkah yang valid
+            const chosenMove = validMoves.find(m => m.to === sq);
+            if (chosenMove) {
+                // Cek jika langkah ini adalah promosi pion
+                if (chosenMove.flags.includes('p')) {
+                    pendingPromotion = { from: chosenMove.from, to: chosenMove.to };
+                    document.getElementById('promotion-modal').classList.remove('hidden');
+                    document.getElementById('promotion-modal').classList.add('flex');
+                    return;
+                }
+
+                selectedSquare = null;
+                validMoves = [];
+                executeAnimatedMove(chosenMove, () => {
+                    if (vsAI && !chess.game_over() && chess.turn() === 'b') {
+                        setTimeout(makeAIMove, 450);
+                    }
+                });
+                return;
+            }
+
+            // Pilih bidak milik pemain yang sedang giliran
+            const piece = chess.get(sq);
+            if (piece && piece.color === chess.turn()) {
+                selectedSquare = sq;
+                validMoves = chess.moves({ square: sq, verbose: true });
+                showHighlights(sq, validMoves);
+                playSound('step');
+            } else {
+                selectedSquare = null;
+                validMoves = [];
+                clearHighlights();
+            }
+        }
+
+        // Fungsi pilihan promosi pion
+        window.selectPromotion = function(promoPiece) {
+            document.getElementById('promotion-modal').classList.add('hidden');
+            document.getElementById('promotion-modal').classList.remove('flex');
+            if (!pendingPromotion) return;
+
+            const moveObj = chess.moves({ square: pendingPromotion.from, verbose: true })
+                .find(m => m.to === pendingPromotion.to && m.promotion === promoPiece);
+
+            pendingPromotion = null;
+            selectedSquare = null;
+            validMoves = [];
+
+            if (moveObj) {
+                executeAnimatedMove(moveObj, () => {
+                    if (vsAI && !chess.game_over() && chess.turn() === 'b') {
+                        setTimeout(makeAIMove, 450);
+                    }
+                });
+            }
+        };
+
+        // --- AI Taktis (Normal & Panglima Sulit) ---
+        function makeAIMove() {
+            if (gameScreen !== 'playing' || chess.game_over() || isAnimating) return;
+
+            const moves = chess.moves({ verbose: true });
+            if (moves.length === 0) return;
+
+            const pieceValues = { p: 10, n: 32, b: 33, r: 50, q: 90, k: 900 };
+            let bestMove = moves[0];
+            let bestScore = -99999;
+
+            for (const move of moves) {
+                chess.move(move);
+                let score = -evaluateBoard(chess, pieceValues);
+
+                // Jika mode Sulit, AI memperhitungkan balasan terbaik pemain (Minimax 2-ply)
+                if (aiDifficulty === 'hard' && !chess.game_over()) {
+                    const playerReplies = chess.moves({ verbose: true });
+                    let maxPlayerCounter = -99999;
+                    for (const reply of playerReplies) {
+                        chess.move(reply);
+                        const replyScore = evaluateBoard(chess, pieceValues);
+                        if (replyScore > maxPlayerCounter) maxPlayerCounter = replyScore;
+                        chess.undo();
+                    }
+                    score = -maxPlayerCounter;
+                }
+
+                if (chess.in_checkmate()) score += 50000;
+                else if (chess.in_check()) score += 45;
+                chess.undo();
+
+                // Variasi acak kecil agar langkah alami
+                score += (Math.random() - 0.5) * (aiDifficulty === 'hard' ? 1.5 : 5);
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = move;
+                }
+            }
+
+            executeAnimatedMove(bestMove);
+        }
+
+        function evaluateBoard(gameInstance, values) {
+            let total = 0;
+            const board = gameInstance.board();
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (p) {
+                        const val = values[p.type] || 0;
+                        total += p.color === 'w' ? val : -val;
+                    }
+                }
+            }
+            return total;
+        }
+
+        // --- Pembaruan UI Status & Giliran ---
+        function updateGameUI() {
+            const statusEl = document.getElementById('game-status');
+            const badgeWhite = document.getElementById('badge-white');
+            const badgeBlack = document.getElementById('badge-black');
+            const turn = chess.turn();
+
+            if (turn === 'w') {
+                badgeWhite.classList.remove('opacity-60');
+                badgeWhite.classList.add('ring-2', 'ring-amber-400');
+                badgeBlack.classList.add('opacity-60');
+                badgeBlack.classList.remove('ring-2', 'ring-rose-500');
+            } else {
+                badgeBlack.classList.remove('opacity-60');
+                badgeBlack.classList.add('ring-2', 'ring-rose-500');
+                badgeWhite.classList.add('opacity-60');
+                badgeWhite.classList.remove('ring-2', 'ring-amber-400');
+            }
+
+            if (chess.in_checkmate()) {
+                const winner = turn === 'w' ? 'Legiun Obsidian (Hitam)' : 'Legiun Emas (Putih)';
+                statusEl.textContent = `SKAKMAT! ${winner} Menang!`;
+                statusEl.className = 'text-xs font-bold text-rose-400 mt-0.5';
+
+                document.getElementById('gameover-title').textContent = 'SKAKMAT!';
+                document.getElementById('gameover-desc').textContent = `${winner} berhasil menaklukkan kerajaan lawan!`;
+                document.getElementById('gameover-modal').classList.remove('hidden');
+                document.getElementById('gameover-modal').classList.add('flex');
+                playSound('magic');
+            } else if (chess.in_draw() || chess.in_stalemate()) {
+                statusEl.textContent = 'PERTEMPURAN SERI (REMIS)';
+                statusEl.className = 'text-xs font-bold text-amber-300 mt-0.5';
+
+                document.getElementById('gameover-title').textContent = 'GENCATAN SENJATA';
+                document.getElementById('gameover-desc').textContent = 'Kedua kerajaan sama kuat. Pertempuran berakhir seri.';
+                document.getElementById('gameover-modal').classList.remove('hidden');
+                document.getElementById('gameover-modal').classList.add('flex');
+            } else {
+                const armyName = turn === 'w' ? (vsAI ? 'Legiun Emas' : 'Legiun Emas (P1)') : (vsAI ? 'Legiun Obsidian (AI)' : 'Legiun Obsidian (P2)');
+                if (chess.in_check()) {
+                    statusEl.textContent = `⚠️ SKAK! Lindungi Raja ${armyName}!`;
+                    statusEl.className = 'text-xs font-bold text-rose-400 animate-pulse mt-0.5';
+                    playSound('clash');
+                } else {
+                    statusEl.textContent = `Giliran ${armyName}`;
+                    statusEl.className = 'text-xs font-semibold text-emerald-400 mt-0.5';
+                }
+            }
+        }
+
+        // --- Navigasi Layar: Loading 3D -> Menu Mode -> Pertempuran ---
+        function runLoadingSequence() {
+            const bar = document.getElementById('loading-bar');
+            const percentText = document.getElementById('loading-percent');
+            const tipText = document.getElementById('loading-tip');
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainMenu = document.getElementById('main-menu');
+
+            const tips = [
+                "Menempa baju zirah Legiun Emas...",
+                "Melatih kavaleri berkuda di medan laga...",
+                "Mengisi kristal sihir Menara Pengepung...",
+                "Arena Twidy Chess 3D siap!"
+            ];
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 14) + 8;
+                if (progress >= 100) progress = 100;
+
+                bar.style.width = `${progress}%`;
+                percentText.textContent = `${progress}%`;
+
+                if (progress < 35) tipText.textContent = tips[0];
+                else if (progress < 65) tipText.textContent = tips[1];
+                else if (progress < 95) tipText.textContent = tips[2];
+                else tipText.textContent = tips[3];
+
+                if (progress === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.classList.add('hidden');
+                            gameScreen = 'menu';
+                            mainMenu.classList.remove('hidden');
+                            mainMenu.classList.add('flex');
+                        }, 600);
+                    }, 350);
+                }
+            }, 130);
+        }
+
+        window.startGameWithMode = function(mode) {
+            gameMode = mode;
+            if (mode === 'pvp') {
+                vsAI = false;
+                document.getElementById('white-role-label').textContent = 'Putih (Pemain 1)';
+                document.getElementById('black-role-label').textContent = 'Legiun Obsidian (P2)';
+            } else {
+                vsAI = true;
+                aiDifficulty = mode === 'ai-hard' ? 'hard' : 'normal';
+                document.getElementById('white-role-label').textContent = 'Putih (Anda)';
+                document.getElementById('black-role-label').textContent = mode === 'ai-hard' ? 'Panglima AI (Sulit)' : 'Legiun Obsidian (AI)';
+            }
+
+            // Aktifkan audio context saat interaksi tombol
+            if (soundEnabled && Tone.context.state !== 'running') {
+                Tone.start();
+            }
+            playSound('magic');
+
+            // Sembunyikan Menu Utama & Tampilkan HUD Pertandingan
+            const mainMenu = document.getElementById('main-menu');
+            mainMenu.classList.add('hidden');
+            mainMenu.classList.remove('flex');
+
+            document.getElementById('hud-top').classList.remove('hidden');
+            document.getElementById('hud-top').classList.add('flex');
+            document.getElementById('hud-bottom').classList.remove('hidden');
+            document.getElementById('hud-bottom').classList.add('flex');
+
+            // Arahkan kamera ke posisi tempur standar
+            camState.targetTheta = 0;
+            camState.targetPhi = Math.PI / 3.1;
+            camState.targetRadius = 19.5;
+
+            gameScreen = 'playing';
+            resetGame();
+        };
+
+        window.returnToMenu = function() {
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.remove('flex');
+            document.getElementById('hud-top').classList.add('hidden');
+            document.getElementById('hud-top').classList.remove('flex');
+            document.getElementById('hud-bottom').classList.add('hidden');
+            document.getElementById('hud-bottom').classList.remove('flex');
+
+            chess.reset();
+            selectedSquare = null;
+            validMoves = [];
+            isAnimating = false;
+            activeAnimations = [];
+            clearHighlights();
+            syncBoardPieces();
+
+            gameScreen = 'menu';
+            const mainMenu = document.getElementById('main-menu');
+            mainMenu.classList.remove('hidden');
+            mainMenu.classList.add('flex');
+        };
+
+        function syncSoundButtonsUI() {
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('menu-sound-btn').textContent = soundEnabled ? '🔊 Efek Suara: Aktif' : '🔇 Efek Suara: Mati';
+        }
+
+        // --- Kontrol Kamera Orbit (Mouse & Sentuhan Mobile) ---
+        function updateCameraPosition(instant = false) {
+            // Rotasi kamera sinematik perlahan saat di halaman Loading & Menu Utama
+            if ((gameScreen === 'loading' || gameScreen === 'menu') && !camState.isDragging) {
+                camState.targetTheta += 0.003;
+            }
+
+            if (instant) {
+                camState.theta = camState.targetTheta;
+                camState.phi = camState.targetPhi;
+                camState.radius = camState.targetRadius;
+            } else {
+                camState.theta += (camState.targetTheta - camState.theta) * 0.12;
+                camState.phi += (camState.targetPhi - camState.phi) * 0.12;
+                camState.radius += (camState.targetRadius - camState.radius) * 0.12;
+            }
+
+            camera.position.x = camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+            camera.position.y = camState.radius * Math.cos(camState.phi);
+            camera.position.z = camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+            camera.lookAt(0, 0.5, 0);
+        }
+
+        function setupEventListeners() {
+            const dom = renderer.domElement;
+
+            // Mouse Events
+            dom.addEventListener('mousedown', (e) => {
+                camState.isDragging = true;
+                camState.dragMoved = false;
+                camState.prevX = e.clientX;
+                camState.prevY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!camState.isDragging) return;
+                const dx = e.clientX - camState.prevX;
+                const dy = e.clientY - camState.prevY;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) camState.dragMoved = true;
+
+                camState.targetTheta -= dx * 0.007;
+                camState.targetPhi = Math.max(0.35, Math.min(Math.PI / 2.15, camState.targetPhi - dy * 0.007));
+                camState.prevX = e.clientX;
+                camState.prevY = e.clientY;
+            });
+
+            window.addEventListener('mouseup', (e) => {
+                if (camState.isDragging && !camState.dragMoved) {
+                    handleBoardTap(e.clientX, e.clientY);
+                }
+                camState.isDragging = false;
+            });
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camState.targetRadius = Math.max(11, Math.min(28, camState.targetRadius + e.deltaY * 0.01));
+            }, { passive: false });
+
+            // Touch Events (Mobile & Tablet)
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    camState.isDragging = true;
+                    camState.dragMoved = false;
+                    camState.prevX = e.touches[0].clientX;
+                    camState.prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    camState.isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    camState.pinchDist = Math.hypot(dx, dy);
+                }
+            }, { passive: false });
+
+            dom.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && camState.isDragging) {
+                    const dx = e.touches[0].clientX - camState.prevX;
+                    const dy = e.touches[0].clientY - camState.prevY;
+                    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) camState.dragMoved = true;
+
+                    camState.targetTheta -= dx * 0.008;
+                    camState.targetPhi = Math.max(0.35, Math.min(Math.PI / 2.15, camState.targetPhi - dy * 0.008));
+                    camState.prevX = e.touches[0].clientX;
+                    camState.prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    const diff = camState.pinchDist - dist;
+                    camState.targetRadius = Math.max(11, Math.min(28, camState.targetRadius + diff * 0.04));
+                    camState.pinchDist = dist;
+                }
+            }, { passive: false });
+
+            dom.addEventListener('touchend', (e) => {
+                if (camState.isDragging && !camState.dragMoved && e.changedTouches.length > 0) {
+                    const touch = e.changedTouches[0];
+                    handleBoardTap(touch.clientX, touch.clientY);
+                }
+                camState.isDragging = false;
+            });
+
+            // Responsif saat ukuran layar atau iframe berubah (Embed Friendly)
+            window.addEventListener('resize', () => {
+                const container = document.getElementById('canvas-container');
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            // Tombol Kontrol UI
+            document.getElementById('btn-menu').addEventListener('click', () => {
+                if (isAnimating) return;
+                returnToMenu();
+            });
+
+            document.getElementById('menu-sound-btn').addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                syncSoundButtonsUI();
+            });
+
+            let camPresetIdx = 0;
+            document.getElementById('btn-cam').addEventListener('click', () => {
+                camPresetIdx = (camPresetIdx + 1) % 3;
+                if (camPresetIdx === 0) {
+                    camState.targetTheta = 0;
+                    camState.targetPhi = Math.PI / 3.1;
+                    camState.targetRadius = 19.5;
+                } else if (camPresetIdx === 1) {
+                    // Tampak Atas Taktis
+                    camState.targetTheta = 0;
+                    camState.targetPhi = 0.42;
+                    camState.targetRadius = 21;
+                } else {
+                    // Sudut Samping Medan Laga
+                    camState.targetTheta = Math.PI / 2.2;
+                    camState.targetPhi = Math.PI / 2.8;
+                    camState.targetRadius = 18.5;
+                }
+            });
+
+            document.getElementById('btn-sound').addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                syncSoundButtonsUI();
+            });
+
+            document.getElementById('btn-undo').addEventListener('click', () => {
+                if (isAnimating) return;
+                chess.undo();
+                if (vsAI && chess.turn() === 'b') chess.undo();
+                selectedSquare = null;
+                validMoves = [];
+                clearHighlights();
+                syncBoardPieces();
+                updateGameUI();
+                showBanner('Pasukan ditarik mundur ke posisi sebelumnya.');
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', resetGame);
+        }
+
+        window.resetGame = function() {
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.remove('flex');
+            chess.reset();
+            selectedSquare = null;
+            validMoves = [];
+            isAnimating = false;
+            activeAnimations = [];
+            clearHighlights();
+            syncBoardPieces();
+            updateGameUI();
+            showBanner('Medan pertempuran baru telah siap!');
+        };
+
+        // --- Loop Animasi Utama ---
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            updateCameraPosition(false);
+
+            // Jalankan animasi pergerakan pasukan
+            for (let i = activeAnimations.length - 1; i >= 0; i--) {
+                const finished = activeAnimations[i].update(now || performance.now());
+                if (finished) {
+                    activeAnimations.splice(i, 1);
+                }
+            }
+
+            // Animasi idle bernapas halus untuk seluruh bidak pasukan
+            const idleTime = (now || 0) * 0.0025;
+            Object.entries(pieceMeshes).forEach(([sq, mesh], idx) => {
+                if (!isAnimating) {
+                    const isSelected = sq === selectedSquare;
+                    if (isSelected) {
+                        mesh.position.y = 0.25 + Math.sin(idleTime * 2.5) * 0.12;
+                    } else {
+                        mesh.position.y = Math.sin(idleTime + idx) * 0.025;
+                    }
+                }
+            });
+
+            // Update partikel pertempuran
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.position.x += p.userData.vx;
+                p.position.y += p.userData.vy;
+                p.position.z += p.userData.vz;
+                p.userData.vy -= 0.008; // Gravitasi
+                p.userData.life -= p.userData.decay;
+                p.scale.setScalar(Math.max(0.01, p.userData.life));
+
+                if (p.userData.life <= 0) {
+                    effectsGroup.remove(p);
+                    particles.splice(i, 1);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Mulai aplikasi setelah halaman termuat penuh
+        window.onload = function() {
+            initThree();
+            updateGameUI();
+            animate();
+            runLoadingSequence();
+        };
+    </script>
+</body>
+</html>
