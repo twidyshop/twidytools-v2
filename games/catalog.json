@@ -77,7 +77,7 @@
       "icon": "🏎️",
       "path": "/games/racing/Twidy%20Race/index.html",
       "popular": true,
-      "cover": ""
+      "cover": "/games/racing/Twidy%20Race/twidy%20race.jpg"
     },
     {
       "id": "into-the-inferno",
@@ -87,7 +87,7 @@
       "icon": "🚀",
       "path": "/games/arcade/Into%20the%20Inferno/index.html",
       "popular": true,
-      "cover": ""
+      "cover": "/games/arcade/Into%20the%20Inferno/inferno.jpg"
     },
     {
       "id": "twidys-safari-math",
