@@ -3363,18 +3363,10 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 .games-player-frame:fullscreen .games-fs-exit,
 .games-player-frame:-webkit-full-screen .games-fs-exit{display:grid!important;place-items:center!important}
 
-/* Kingdom Rush Frontiers is a landscape game: keep its player viewport 16:9 on phones. */
+/* Restore the full-height portrait player viewport on mobile. */
 @media(max-width:700px){
- .games-player-frame{
-  width:100%!important;
-  height:auto!important;
-  aspect-ratio:1138 / 640!important;
-  min-height:0!important;
-  max-height:none!important;
- }
- .games-player-frame iframe#twidyGameFrame{
-  width:100%!important;height:100%!important;
- }
+ .games-player-frame{width:100%!important;height:calc(100dvh - var(--twidy-header-height,58px) - 155px)!important;min-height:540px!important;max-height:none!important;aspect-ratio:auto!important}
+ .games-player-frame iframe#twidyGameFrame{width:100%!important;height:100%!important}
 }
 
 /* Ensure the game iframe receives all gameplay input; loading UI must never intercept taps. */
