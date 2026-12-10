@@ -16,6 +16,25 @@ mkdir -p "$WORK" "$OUTPUT"
 echo "==> Fetching the complete Kingdom Rush Frontiers repository"
 git clone --depth 1 https://github.com/exmex/KingdomRushFrontiers.git "$SOURCE"
 
+echo "==> Removing the upstream non-English splash image; keep the original game and its assets"
+python3 - "$SOURCE/Classes/Scene/LoadingScene.cpp" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text(encoding="utf-8")
+old = """\tauto visibleSize = Director::getInstance()->getVisibleSize();
+\tauto back = Sprite::create("Default@2x.png");
+\tback->setRotation(-90.0f);
+\tback->setPosition(Point(visibleSize.width/2,visibleSize.height/2));
+\taddChild(back);"""
+new = """\tauto visibleSize = Director::getInstance()->getVisibleSize();
+\tauto back = LayerColor::create(Color4B(16, 21, 27, 255), visibleSize.width, visibleSize.height);
+\taddChild(back, -1);"""
+if old not in s:
+    raise SystemExit("Could not find the exact upstream loading splash block; refusing to patch an unexpected source.")
+p.write_text(s.replace(old, new, 1), encoding="utf-8")
+print("Replaced Default@2x.png splash with a neutral English loading background.")
+PY
+
 echo "==> Normalizing case-only include mismatches from the original Windows project for Linux"
 python3 - "$SOURCE/Classes" <<'PY'
 import os, pathlib, re, sys
