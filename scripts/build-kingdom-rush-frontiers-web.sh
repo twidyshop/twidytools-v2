@@ -264,7 +264,7 @@ index=0
 while [[ -d "$CHUNK_ROOT/chunk_$index" ]]; do
   python3 "$PACKAGER" "$OUTPUT/resources_$index.data" \
     --preload "$CHUNK_ROOT/chunk_$index@/" \
-    --js-output "$OUTPUT/resources_$index.js" \\
+    --js-output="$OUTPUT/resources_$index.js" \\
     --use-preload-cache
   index=$((index + 1))
 done
