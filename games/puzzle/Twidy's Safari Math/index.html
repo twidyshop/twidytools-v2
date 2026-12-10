@@ -2,43 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Twidy's Safari Math — Interactive Kids Math Adventure</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --font-display: 'Fredoka', cursive, sans-serif;
-      --font-body: 'Nunito', sans-serif;
+      --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
 
+    html {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: var(--font-body);
       margin: 0;
-      padding: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
       overflow-x: hidden;
-      min-height: 100vh;
+      overflow-y: auto;
       background: linear-gradient(180deg, #56CCF2 0%, #9BE7FF 38%, #FDE68A 74%, #FBBF24 100%);
       color: #3E2723;
+      touch-action: manipulation;
     }
 
     h1, h2, h3, .font-display {
       font-family: var(--font-display);
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
-    /* Tactile 3D Safari Buttons */
+    /* Tactile 3D Safari Buttons (Touch-target guaranteed >= 44px) */
     .btn-safari {
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
       position: relative;
       cursor: pointer;
+      min-height: 44px;
+      touch-action: manipulation;
     }
     .btn-safari:hover:not(:disabled) {
       transform: translateY(-2px);
@@ -149,6 +166,7 @@
     .manipulative-item {
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .manipulative-item:hover:not(.crossed-out) {
       transform: scale(1.12);
@@ -177,12 +195,139 @@
     /* Confetti canvas */
     #confetti-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 100;
+    }
+
+    /* ==================== FLUID EMBED & NARROW/SHORT FRAME ADAPTATIONS ==================== */
+    #app {
+      width: 100%;
+      max-width: 1024px;
+      min-height: 100dvh;
+      margin-left: auto;
+      margin-right: auto;
+      padding: clamp(8px, 2vw, 20px);
+      overflow-x: clip;
+    }
+
+    /* Compact mode when embedded in PC iframe or short/narrow viewport */
+    body.is-embed #app,
+    body.is-narrow #app {
+      padding: 8px;
+    }
+
+    body.is-narrow header {
+      padding: 8px 10px;
+      border-width: 3px;
+      border-radius: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    body.is-narrow .hero-banner {
+      padding: 12px;
+      border-width: 3px;
+      border-radius: 1.35rem;
+    }
+
+    body.is-narrow .hero-avatar {
+      width: 72px;
+      height: 72px;
+    }
+
+    body.is-narrow .hero-title {
+      font-size: 1.5rem;
+      line-height: 1.15;
+    }
+
+    body.is-narrow .card-panel {
+      padding: 12px;
+      border-width: 3px;
+      border-radius: 1.35rem;
+    }
+
+    body.is-narrow .rank-grid,
+    body.is-narrow .trail-grid {
+      grid-template-columns: 1fr !important;
+      gap: 8px;
+    }
+
+    body.is-narrow .trail-mix-span {
+      grid-column: span 1 / span 1 !important;
+    }
+
+    body.is-narrow .choices-grid-adaptive {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px;
+    }
+
+    body.is-narrow .choice-tile-btn {
+      padding-top: 10px;
+      padding-bottom: 10px;
+      font-size: 1.5rem;
+      border-radius: 1rem;
+    }
+
+    body.is-short #app {
+      padding-top: 6px;
+      padding-bottom: 10px;
+    }
+
+    body.is-short header {
+      margin-bottom: 8px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    body.is-short .hero-banner {
+      padding: 10px 14px;
+    }
+
+    body.is-short .hero-avatar {
+      width: 68px;
+      height: 68px;
+    }
+
+    body.is-short #visual-arena {
+      min-height: 96px;
+      padding: 10px;
+      gap: 8px;
+    }
+
+    body.is-short .choice-tile-btn {
+      padding-top: 10px;
+      padding-bottom: 10px;
+      font-size: 1.65rem;
+    }
+
+    @media (max-width: 420px) {
+      .brand-subtitle {
+        display: none;
+      }
+      .hud-pill {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+      .stone-node {
+        width: 46px !important;
+        height: 46px !important;
+        font-size: 1.15rem !important;
+      }
+      .stone-arrow {
+        font-size: 0.95rem !important;
+      }
+    }
+
+    @media (max-height: 680px) {
+      #view-home, #view-game {
+        gap: 8px;
+      }
+      .game-progress-card, .twidy-speech-card, #question-card {
+        padding: 10px 12px;
+        border-width: 3px;
+      }
     }
   </style>
 </head>
@@ -242,63 +387,62 @@
   </div>
 
   <!-- Main App Container -->
-  <div id="app" class="relative z-10 min-h-screen flex flex-col max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5">
+  <div id="app" class="relative z-10 flex flex-col">
 
     <!-- ==================== TOP GLOBAL HEADER BAR ==================== -->
-    <header class="flex items-center justify-between gap-2 bg-amber-50/95 backdrop-blur-md border-4 border-amber-600 rounded-3xl px-3 sm:px-5 py-2.5 shadow-lg mb-4">
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/95 backdrop-blur-md border-4 border-amber-600 rounded-3xl px-3 sm:px-5 py-2.5 shadow-lg mb-4 w-full">
       <!-- Brand / Back to Camp -->
-      <div class="flex items-center gap-2.5">
-        <button type="button" id="btn-home-nav" onclick="navigateTo('home')" class="hidden btn-safari btn-wood px-3 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center gap-1.5" title="Back to Safari Camp">
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+        <button type="button" id="btn-home-nav" onclick="navigateTo('home')" class="hidden btn-safari btn-wood px-2.5 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-base flex items-center gap-1 shrink-0" title="Back to Safari Camp">
           <span>🏕️</span>
-          <span class="hidden sm:inline">Camp</span>
+          <span>Camp</span>
         </button>
-        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 cursor-pointer group text-left bg-transparent border-0 p-0">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-amber-700 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform" id="header-mascot-icon">
-          </div>
-          <div>
-            <span class="font-display font-bold text-lg sm:text-xl text-amber-900 tracking-tight leading-none block">Twidy's Safari Math</span>
-            <span class="text-[11px] sm:text-xs font-extrabold text-amber-700 uppercase tracking-wider">Junior Ranger Academy</span>
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 cursor-pointer group text-left bg-transparent border-0 p-0 min-w-0">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-amber-700 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform shrink-0" id="header-mascot-icon"></div>
+          <div class="min-w-0">
+            <span class="font-display font-bold text-base sm:text-xl text-amber-900 tracking-tight leading-tight block truncate">Twidy's Safari Math</span>
+            <span class="brand-subtitle text-[11px] sm:text-xs font-extrabold text-amber-700 uppercase tracking-wider block truncate">Junior Ranger Academy</span>
           </div>
         </button>
       </div>
 
       <!-- Stats & Controls -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-3 ml-auto shrink-0">
         <!-- Total Stars Pill -->
-        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-2xl shadow-inner" title="Total Safari Stars Earned">
-          <span class="text-lg sm:text-xl leading-none">⭐</span>
-          <span id="hud-total-stars" class="font-display font-bold text-base sm:text-lg text-amber-900">0</span>
+        <div class="hud-pill flex items-center gap-1 bg-amber-100 border-2 border-amber-400 px-2.5 sm:px-3 py-1.5 rounded-2xl shadow-inner min-h-[44px]" title="Total Safari Stars Earned">
+          <span class="text-base sm:text-xl leading-none">⭐</span>
+          <span id="hud-total-stars" class="font-display font-bold text-sm sm:text-lg text-amber-900">0</span>
         </div>
 
         <!-- Sticker Book Button -->
-        <button type="button" id="btn-stickers-nav" onclick="toggleStickerBook()" class="btn-safari btn-wood px-3 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center gap-1.5" title="Open Safari Sticker Album">
-          <span class="text-lg leading-none">🦁</span>
-          <span class="hidden sm:inline">Stickers</span>
-          <span id="hud-sticker-count" class="bg-amber-600 text-white text-xs font-extrabold px-1.5 py-0.5 rounded-full">1/12</span>
+        <button type="button" id="btn-stickers-nav" onclick="toggleStickerBook()" class="hud-pill btn-safari btn-wood px-2.5 sm:px-3 py-1.5 rounded-2xl font-display font-bold text-xs sm:text-base flex items-center gap-1.5" title="Open Safari Sticker Album">
+          <span class="text-base sm:text-lg leading-none">🦁</span>
+          <span class="hidden xs:inline sm:inline">Stickers</span>
+          <span id="hud-sticker-count" class="bg-amber-600 text-white text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-full">1/12</span>
         </button>
 
         <!-- Sound Mute Toggle -->
-        <button type="button" id="btn-sound-toggle" onclick="toggleSound()" class="btn-safari btn-stone w-10 h-10 rounded-2xl flex items-center justify-center text-lg sm:text-xl" title="Toggle Sound Effects" aria-label="Toggle Sound">
+        <button type="button" id="btn-sound-toggle" onclick="toggleSound()" class="btn-safari btn-stone w-11 h-11 rounded-2xl flex items-center justify-center text-base sm:text-xl shrink-0" title="Toggle Sound Effects" aria-label="Toggle Sound">
           🔊
         </button>
       </div>
     </header>
 
     <!-- ==================== VIEW 1: MAIN MENU / HOME SCREEN ==================== -->
-    <main id="view-home" class="flex-1 flex flex-col justify-between gap-4 pb-4">
+    <main id="view-home" class="flex-1 flex flex-col gap-3 sm:gap-4 pb-6 w-full">
       <!-- Hero Banner with Twidy the Safari Guide -->
-      <section class="bg-gradient-to-br from-amber-50/95 via-orange-50/95 to-yellow-100/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-6 shadow-xl relative overflow-hidden">
-        <div class="flex flex-col md:flex-row items-center gap-4 sm:gap-6">
-          <div class="w-32 h-32 sm:w-40 sm:h-40 shrink-0 animate-float" id="menu-twidy-avatar"></div>
+      <section class="hero-banner bg-gradient-to-br from-amber-50/95 via-orange-50/95 to-yellow-100/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-6 shadow-xl relative overflow-hidden w-full">
+        <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
+          <div class="hero-avatar w-24 h-24 sm:w-36 sm:h-36 shrink-0 animate-float" id="menu-twidy-avatar"></div>
 
-          <div class="text-center md:text-left flex-1">
-            <div class="inline-flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-500 text-emerald-800 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold mb-2">
+          <div class="text-center sm:text-left flex-1 min-w-0">
+            <div class="inline-flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-500 text-emerald-800 px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-extrabold mb-1.5">
               <span>🌿</span> Ready for a Math Expedition?
             </div>
-            <h1 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-amber-950 leading-tight mb-2">
+            <h1 class="hero-title font-display font-bold text-2xl sm:text-4xl lg:text-5xl text-amber-950 leading-tight mb-1.5">
               Welcome to <span class="text-orange-600">Twidy's Safari!</span>
             </h1>
-            <p class="text-amber-900/90 font-bold text-sm sm:text-base max-w-xl">
+            <p class="text-amber-900/90 font-bold text-xs sm:text-base max-w-xl">
               Join Ranger Twidy across the sunny savanna! Count friendly animals, solve jungle puzzles, and collect all <strong class="text-orange-700">12 Safari Animal Stickers</strong>!
             </p>
           </div>
@@ -306,38 +450,38 @@
       </section>
 
       <!-- Step 1: Choose Difficulty Rank -->
-      <section class="bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-5 shadow-lg">
+      <section class="card-panel bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-5 shadow-lg w-full">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-amber-950 flex items-center gap-2">
-            <span class="bg-orange-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">1</span>
-            Choose Your Ranger Rank
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-amber-950 flex items-center gap-2">
+            <span class="bg-orange-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm shrink-0">1</span>
+            <span>Choose Your Ranger Rank</span>
           </h2>
           <span id="difficulty-desc" class="text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-200/80 px-3 py-1 rounded-full">
             Junior Cub • Numbers 1–6 • Visual helpers on every question
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="difficulty-selector">
-          <button type="button" onclick="setDifficulty('explorer')" data-diff="explorer" class="diff-btn btn-safari btn-wood-selected rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3">
-            <span class="text-3xl sm:text-4xl">🔭</span>
-            <div>
-              <div class="font-display font-bold text-lg sm:text-xl leading-tight">Junior Cub</div>
+        <div class="rank-grid grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3" id="difficulty-selector">
+          <button type="button" onclick="setDifficulty('junior')" data-diff="junior" class="diff-btn btn-safari btn-wood-selected rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
+            <span class="text-2xl sm:text-4xl shrink-0">🔭</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-xl leading-tight">Junior Cub</div>
               <div class="text-xs font-extrabold opacity-80">Easy • Numbers 1–6</div>
             </div>
           </button>
 
-          <button type="button" onclick="setDifficulty('ranger')" data-diff="ranger" class="diff-btn btn-safari btn-wood rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3">
-            <span class="text-3xl sm:text-4xl">🧭</span>
-            <div>
-              <div class="font-display font-bold text-lg sm:text-xl leading-tight">Trail Scout</div>
+          <button type="button" onclick="setDifficulty('scout')" data-diff="scout" class="diff-btn btn-safari btn-wood rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
+            <span class="text-2xl sm:text-4xl shrink-0">🧭</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-xl leading-tight">Trail Scout</div>
               <div class="text-xs font-extrabold opacity-80">Medium • Numbers up to 14</div>
             </div>
           </button>
 
-          <button type="button" onclick="setDifficulty('master')" data-diff="master" class="diff-btn btn-safari btn-wood rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3">
-            <span class="text-3xl sm:text-4xl">👑</span>
-            <div>
-              <div class="font-display font-bold text-lg sm:text-xl leading-tight">Master Ranger</div>
+          <button type="button" onclick="setDifficulty('master')" data-diff="master" class="diff-btn btn-safari btn-wood rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
+            <span class="text-2xl sm:text-4xl shrink-0">👑</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-xl leading-tight">Master Ranger</div>
               <div class="text-xs font-extrabold opacity-80">Hard • Numbers up to 20+</div>
             </div>
           </button>
@@ -345,55 +489,55 @@
       </section>
 
       <!-- Step 2: Choose Safari Math Zone -->
-      <section class="bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-5 shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-amber-950 flex items-center gap-2">
-            <span class="bg-orange-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">2</span>
-            Pick Your Safari Trail
+      <section class="card-panel bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-5 shadow-lg w-full">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-display font-bold text-lg sm:text-2xl text-amber-950 flex items-center gap-2">
+            <span class="bg-orange-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm shrink-0">2</span>
+            <span>Pick Your Safari Trail</span>
           </h2>
           <span class="text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-400">
-            10 Stops = 1 New Sticker!
+            6 Stops = 1 New Sticker!
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="mode-selector">
-          <button type="button" onclick="selectMode('counting')" data-mode="counting" class="mode-btn btn-safari btn-wood-selected rounded-2xl p-3.5 text-left flex items-start gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">🦓</div>
-            <div>
-              <div class="font-display font-bold text-lg leading-tight">Counting Jungle</div>
+        <div class="trail-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3" id="mode-selector">
+          <button type="button" onclick="selectMode('counting')" data-mode="counting" class="mode-btn btn-safari btn-wood-selected rounded-2xl p-3 sm:p-3.5 text-left flex items-start gap-3 w-full">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow">🦓</div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-lg leading-tight">Counting Jungle</div>
               <p class="text-xs font-bold opacity-80 mt-0.5">Tap & count zebras, elephants, and jungle fruits!</p>
             </div>
           </button>
 
-          <button type="button" onclick="selectMode('addition')" data-mode="addition" class="mode-btn btn-safari btn-wood rounded-2xl p-3.5 text-left flex items-start gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">➕</div>
-            <div>
-              <div class="font-display font-bold text-lg leading-tight">Addition Savanna</div>
+          <button type="button" onclick="selectMode('addition')" data-mode="addition" class="mode-btn btn-safari btn-wood rounded-2xl p-3 sm:p-3.5 text-left flex items-start gap-3 w-full">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow">➕</div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-lg leading-tight">Addition Savanna</div>
               <p class="text-xs font-bold opacity-80 mt-0.5">Bring animal herds together to find the total!</p>
             </div>
           </button>
 
-          <button type="button" onclick="selectMode('subtraction')" data-mode="subtraction" class="mode-btn btn-safari btn-wood rounded-2xl p-3.5 text-left flex items-start gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">➖</div>
-            <div>
-              <div class="font-display font-bold text-lg leading-tight">Subtraction Oasis</div>
+          <button type="button" onclick="selectMode('subtraction')" data-mode="subtraction" class="mode-btn btn-safari btn-wood rounded-2xl p-3 sm:p-3.5 text-left flex items-start gap-3 w-full">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow">➖</div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-lg leading-tight">Subtraction Oasis</div>
               <p class="text-xs font-bold opacity-80 mt-0.5">See how many stay after some wander away!</p>
             </div>
           </button>
 
-          <button type="button" onclick="selectMode('patterns')" data-mode="patterns" class="mode-btn btn-safari btn-wood rounded-2xl p-3.5 text-left flex items-start gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">🐾</div>
-            <div>
-              <div class="font-display font-bold text-lg leading-tight">Pawprint Patterns</div>
+          <button type="button" onclick="selectMode('patterns')" data-mode="patterns" class="mode-btn btn-safari btn-wood rounded-2xl p-3 sm:p-3.5 text-left flex items-start gap-3 w-full">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow">🐾</div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-base sm:text-lg leading-tight">Pawprint Patterns</div>
               <p class="text-xs font-bold opacity-80 mt-0.5">Find the missing stepping stone on the trail!</p>
             </div>
           </button>
 
-          <button type="button" onclick="selectMode('mix')" data-mode="mix" class="mode-btn btn-safari btn-wood rounded-2xl p-3.5 text-left flex items-start gap-3 sm:col-span-2 lg:col-span-2">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shrink-0 shadow">🚙</div>
-            <div class="flex-1">
-              <div class="flex items-center gap-2">
-                <span class="font-display font-bold text-lg leading-tight">Grand Safari Mix</span>
+          <button type="button" onclick="selectMode('mix')" data-mode="mix" class="trail-mix-span mode-btn btn-safari btn-wood rounded-2xl p-3 sm:p-3.5 text-left flex items-start gap-3 sm:col-span-2 lg:col-span-2 w-full">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow">🚙</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-display font-bold text-base sm:text-lg leading-tight">Grand Safari Mix</span>
                 <span class="bg-rose-600 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full">Bonus Stars</span>
               </div>
               <p class="text-xs font-bold opacity-80 mt-0.5">An exciting expedition combining counting, addition, subtraction & patterns!</p>
@@ -402,50 +546,50 @@
         </div>
 
         <!-- Big Start Expedition CTA -->
-        <div class="mt-5 flex justify-center">
-          <button type="button" onclick="startGame()" class="btn-safari btn-green w-full sm:w-auto px-10 py-4 rounded-3xl font-display font-bold text-2xl sm:text-3xl tracking-wide flex items-center justify-center gap-3">
+        <div class="mt-4 sm:mt-5 flex justify-center">
+          <button type="button" onclick="startGame()" class="btn-safari btn-green w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 rounded-3xl font-display font-bold text-xl sm:text-3xl tracking-wide flex items-center justify-center gap-2.5">
             <span>Start Safari!</span>
-            <span class="text-3xl">🚙💨</span>
+            <span class="text-2xl sm:text-3xl">🚙💨</span>
           </button>
         </div>
       </section>
     </main>
 
     <!-- ==================== VIEW 2: ACTIVE GAMEPLAY SCREEN ==================== -->
-    <main id="view-game" class="hidden flex-1 flex flex-col gap-3 sm:gap-4 pb-4">
+    <main id="view-game" class="hidden flex-1 flex flex-col gap-2.5 sm:gap-4 pb-6 w-full">
 
       <!-- Expedition Jeep Progress Trail & Streak Bar -->
-      <section class="bg-amber-50/95 border-4 border-amber-600 rounded-3xl px-4 py-3 shadow-lg">
+      <section class="game-progress-card bg-amber-50/95 border-4 border-amber-600 rounded-3xl px-3 sm:px-4 py-2.5 sm:py-3 shadow-lg w-full">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="game-mode-badge" class="bg-orange-500 text-white font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span id="game-mode-badge" class="bg-orange-500 text-white font-display font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-1 rounded-full shadow-sm">
               Counting Jungle
             </span>
-            <span id="game-range-badge" class="bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-xs px-2.5 py-1 rounded-full">
+            <span id="game-range-badge" class="bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-[11px] sm:text-xs px-2.5 py-1 rounded-full">
               Junior Cub • Numbers 1–6
             </span>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
             <!-- Streak Badge -->
-            <div id="streak-badge" class="flex items-center gap-1 bg-rose-100 border-2 border-rose-400 text-rose-700 px-2.5 py-0.5 rounded-full font-display font-bold text-sm">
+            <div id="streak-badge" class="flex items-center gap-1 bg-rose-100 border-2 border-rose-400 text-rose-700 px-2.5 py-0.5 rounded-full font-display font-bold text-xs sm:text-sm">
               <span>🔥</span>
               <span id="game-streak">0</span>
             </div>
             <!-- Question Counter -->
-            <div class="font-display font-bold text-sm sm:text-base text-amber-950">
-              Stop <span id="game-q-num" class="text-orange-600">1</span> / 10
+            <div class="font-display font-bold text-xs sm:text-base text-amber-950 whitespace-nowrap">
+              Stop <span id="game-q-num" class="text-orange-600">1</span> / 6
             </div>
           </div>
         </div>
 
         <!-- Inline Mid-Trail Ranger Rank Switcher Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 mb-2.5" role="group" aria-label="Switch Ranger Rank">
-          <span class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider mr-1">Rank:</span>
-          <button type="button" onclick="setDifficulty('explorer')" data-diff="explorer" class="diff-btn btn-safari btn-wood-selected px-2.5 py-1 rounded-xl font-display font-bold text-xs flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-2" role="group" aria-label="Switch Ranger Rank">
+          <span class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider mr-0.5">Rank:</span>
+          <button type="button" onclick="setDifficulty('junior')" data-diff="junior" class="diff-btn btn-safari btn-wood-selected px-2.5 py-1 rounded-xl font-display font-bold text-xs flex items-center gap-1">
             <span>🔭</span><span>Junior Cub</span>
           </button>
-          <button type="button" onclick="setDifficulty('ranger')" data-diff="ranger" class="diff-btn btn-safari btn-wood px-2.5 py-1 rounded-xl font-display font-bold text-xs flex items-center gap-1">
+          <button type="button" onclick="setDifficulty('scout')" data-diff="scout" class="diff-btn btn-safari btn-wood px-2.5 py-1 rounded-xl font-display font-bold text-xs flex items-center gap-1">
             <span>🧭</span><span>Trail Scout</span>
           </button>
           <button type="button" onclick="setDifficulty('master')" data-diff="master" class="diff-btn btn-safari btn-wood px-2.5 py-1 rounded-xl font-display font-bold text-xs flex items-center gap-1">
@@ -454,38 +598,38 @@
         </div>
 
         <!-- Safari Jeep Progress Track -->
-        <div class="relative h-8 bg-amber-200/90 rounded-full border-2 border-amber-500 flex items-center px-2 overflow-visible">
+        <div class="relative h-7 sm:h-8 bg-amber-200/90 rounded-full border-2 border-amber-500 flex items-center px-2 overflow-visible">
           <div class="w-full border-b-4 border-dashed border-amber-600/50"></div>
           <div id="jeep-progress-fill" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-lime-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 5%;"></div>
-          <div id="jeep-marker" class="absolute -top-2 transition-all duration-500 text-2xl sm:text-3xl drop-shadow" style="left: 2%; transform: scaleX(-1);">
+          <div id="jeep-marker" class="absolute -top-2 transition-all duration-500 text-xl sm:text-3xl drop-shadow" style="left: 2%; transform: scaleX(-1);">
             🚙
           </div>
-          <div class="absolute right-2 -top-1.5 text-2xl sm:text-3xl drop-shadow" title="Safari Treasure Chest">
+          <div class="absolute right-2 -top-1.5 text-xl sm:text-3xl drop-shadow" title="Safari Treasure Chest">
             🎁
           </div>
         </div>
       </section>
 
       <!-- Twidy Speech Bubble & Hint Helper -->
-      <section class="flex items-center gap-3 bg-white/95 border-4 border-amber-500 rounded-3xl p-3 sm:p-4 shadow-md">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0" id="game-twidy-avatar"></div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between gap-2 mb-0.5">
-            <span class="font-display font-bold text-xs sm:text-sm text-orange-600 uppercase tracking-wider">Ranger Twidy says:</span>
+      <section class="twidy-speech-card flex items-center gap-2.5 sm:gap-3 bg-white/95 border-4 border-amber-500 rounded-3xl p-2.5 sm:p-4 shadow-md w-full">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 shrink-0" id="game-twidy-avatar"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-0.5">
+            <span class="font-display font-bold text-[11px] sm:text-sm text-orange-600 uppercase tracking-wider">Ranger Twidy says:</span>
             <button type="button" onclick="giveHint()" class="btn-safari bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-xl flex items-center gap-1">
               <span>💡</span> Hint
             </button>
           </div>
-          <p id="twidy-speech" class="font-bold text-amber-950 text-sm sm:text-lg leading-snug">
+          <p id="twidy-speech" class="font-bold text-amber-950 text-xs sm:text-base lg:text-lg leading-snug">
             Tap each animal to count them out loud!
           </p>
         </div>
       </section>
 
       <!-- Main Question Stage & Interactive Manipulatives -->
-      <section id="question-card" class="flex-1 bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-6 shadow-xl flex flex-col justify-between gap-4">
+      <section id="question-card" class="flex-1 bg-amber-50/95 border-4 border-amber-600 rounded-[2rem] p-3.5 sm:p-6 shadow-xl flex flex-col justify-between gap-3 sm:gap-4 w-full">
         <div class="text-center">
-          <h2 id="question-prompt" class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-amber-950 leading-tight">
+          <h2 id="question-prompt" class="font-display font-bold text-xl sm:text-3xl lg:text-4xl text-amber-950 leading-tight">
             How many zebras do you see?
           </h2>
           <p id="question-subprompt" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-1">
@@ -494,89 +638,89 @@
         </div>
 
         <!-- Visual Manipulatives Playground -->
-        <div id="visual-arena" class="min-h-[140px] sm:min-h-[175px] bg-gradient-to-b from-emerald-100/80 to-amber-100/80 border-2 border-dashed border-amber-500 rounded-3xl p-3 sm:p-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div id="visual-arena" class="min-h-[115px] sm:min-h-[165px] bg-gradient-to-b from-emerald-100/80 to-amber-100/80 border-2 border-dashed border-amber-500 rounded-3xl p-2.5 sm:p-5 flex flex-wrap items-center justify-center gap-2 sm:gap-4 w-full">
         </div>
 
         <!-- Answer Controls Header (Multiple Choice vs Keypad Toggle) -->
-        <div class="flex items-center justify-between px-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <span class="text-xs sm:text-sm font-extrabold text-amber-900">Choose your answer:</span>
-          <button type="button" id="btn-input-mode" onclick="toggleInputMode()" class="text-xs font-extrabold text-orange-700 hover:text-orange-900 underline flex items-center gap-1 bg-transparent border-0 cursor-pointer">
+          <button type="button" id="btn-input-mode" onclick="toggleInputMode()" class="text-xs font-extrabold text-orange-700 hover:text-orange-900 underline flex items-center gap-1 bg-transparent border-0 cursor-pointer min-h-[36px]">
             <span>🔢</span> <span id="input-mode-label">Switch to Number Pad</span>
           </button>
         </div>
 
         <!-- Option A: 4 Tactile Multiple Choice Tiles -->
-        <div id="choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div id="choices-grid" class="choices-grid-adaptive grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full">
         </div>
 
         <!-- Option B: Interactive Number Pad -->
-        <div id="numpad-container" class="hidden flex-col items-center gap-3">
+        <div id="numpad-container" class="hidden flex-col items-center gap-2.5 w-full">
           <div class="flex items-center gap-2 w-full max-w-sm">
-            <div id="numpad-display" class="flex-1 h-14 bg-white border-4 border-amber-600 rounded-2xl flex items-center justify-center font-display font-bold text-3xl text-amber-950 shadow-inner">
+            <div id="numpad-display" class="flex-1 h-12 sm:h-14 bg-white border-4 border-amber-600 rounded-2xl flex items-center justify-center font-display font-bold text-2xl sm:text-3xl text-amber-950 shadow-inner">
               ?
             </div>
-            <button type="button" onclick="clearNumpad()" class="btn-safari btn-stone h-14 px-4 rounded-2xl font-display font-bold text-lg">⌫</button>
-            <button type="button" onclick="submitNumpad()" class="btn-safari btn-green h-14 px-6 rounded-2xl font-display font-bold text-xl">Go!</button>
+            <button type="button" onclick="clearNumpad()" class="btn-safari btn-stone h-12 sm:h-14 px-3.5 sm:px-4 rounded-2xl font-display font-bold text-lg">⌫</button>
+            <button type="button" onclick="submitNumpad()" class="btn-safari btn-green h-12 sm:h-14 px-5 sm:px-6 rounded-2xl font-display font-bold text-lg sm:text-xl">Go!</button>
           </div>
-          <div class="grid grid-cols-5 gap-2 w-full max-w-sm">
-            <button type="button" onclick="pressNumpad(1)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">1</button>
-            <button type="button" onclick="pressNumpad(2)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">2</button>
-            <button type="button" onclick="pressNumpad(3)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">3</button>
-            <button type="button" onclick="pressNumpad(4)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">4</button>
-            <button type="button" onclick="pressNumpad(5)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">5</button>
-            <button type="button" onclick="pressNumpad(6)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">6</button>
-            <button type="button" onclick="pressNumpad(7)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">7</button>
-            <button type="button" onclick="pressNumpad(8)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">8</button>
-            <button type="button" onclick="pressNumpad(9)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">9</button>
-            <button type="button" onclick="pressNumpad(0)" class="btn-safari btn-wood py-2.5 rounded-xl font-display font-bold text-xl">0</button>
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2 w-full max-w-sm">
+            <button type="button" onclick="pressNumpad(1)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">1</button>
+            <button type="button" onclick="pressNumpad(2)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">2</button>
+            <button type="button" onclick="pressNumpad(3)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">3</button>
+            <button type="button" onclick="pressNumpad(4)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">4</button>
+            <button type="button" onclick="pressNumpad(5)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">5</button>
+            <button type="button" onclick="pressNumpad(6)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">6</button>
+            <button type="button" onclick="pressNumpad(7)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">7</button>
+            <button type="button" onclick="pressNumpad(8)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">8</button>
+            <button type="button" onclick="pressNumpad(9)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">9</button>
+            <button type="button" onclick="pressNumpad(0)" class="btn-safari btn-wood py-2 sm:py-2.5 rounded-xl font-display font-bold text-lg sm:text-xl">0</button>
           </div>
         </div>
       </section>
     </main>
 
     <!-- ==================== VIEW 3: EXPEDITION COMPLETE / CELEBRATION SCREEN ==================== -->
-    <main id="view-celebration" class="hidden flex-1 flex flex-col items-center justify-center py-4">
-      <div class="w-full max-w-2xl bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-600 rounded-[2.5rem] p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden">
-        <div class="inline-block bg-emerald-500 text-white font-display font-bold text-sm sm:text-base px-4 py-1 rounded-full mb-2 shadow">
+    <main id="view-celebration" class="hidden flex-1 flex flex-col items-center justify-center py-3 sm:py-4 pb-6 w-full">
+      <div class="w-full max-w-2xl bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-600 rounded-[2rem] p-4 sm:p-8 shadow-2xl text-center relative overflow-hidden">
+        <div class="inline-block bg-emerald-500 text-white font-display font-bold text-xs sm:text-base px-4 py-1 rounded-full mb-2 shadow">
           🎉 Expedition Complete!
         </div>
-        <h2 class="font-display font-bold text-3xl sm:text-5xl text-amber-950 mb-2">
+        <h2 class="font-display font-bold text-2xl sm:text-5xl text-amber-950 mb-1.5">
           Roar-some Job, Ranger!
         </h2>
-        <p class="font-bold text-amber-800 text-base sm:text-lg mb-5">
+        <p class="font-bold text-amber-800 text-sm sm:text-lg mb-4 sm:mb-5">
           You completed the safari trail and earned awesome rewards!
         </p>
 
         <!-- Rewards Summary Boxes -->
-        <div class="grid grid-cols-3 gap-3 mb-6">
-          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-3 shadow-sm">
-            <div class="text-2xl sm:text-3xl mb-1">⭐</div>
-            <div id="summary-stars" class="font-display font-bold text-2xl sm:text-3xl text-orange-600">+15</div>
-            <div class="text-xs font-extrabold text-amber-800 uppercase">Stars Earned</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
+          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+            <div class="text-xl sm:text-3xl mb-0.5">⭐</div>
+            <div id="summary-stars" class="font-display font-bold text-xl sm:text-3xl text-orange-600">+10</div>
+            <div class="text-[10px] sm:text-xs font-extrabold text-amber-800 uppercase">Stars Earned</div>
           </div>
-          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-3 shadow-sm">
-            <div class="text-2xl sm:text-3xl mb-1">🎯</div>
-            <div id="summary-accuracy" class="font-display font-bold text-2xl sm:text-3xl text-emerald-600">10/10</div>
-            <div class="text-xs font-extrabold text-amber-800 uppercase">First Try</div>
+          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+            <div class="text-xl sm:text-3xl mb-0.5">🎯</div>
+            <div id="summary-accuracy" class="font-display font-bold text-xl sm:text-3xl text-emerald-600">6/6</div>
+            <div class="text-[10px] sm:text-xs font-extrabold text-amber-800 uppercase">First Try</div>
           </div>
-          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-3 shadow-sm">
-            <div class="text-2xl sm:text-3xl mb-1">🔥</div>
-            <div id="summary-streak" class="font-display font-bold text-2xl sm:text-3xl text-rose-600">5</div>
-            <div class="text-xs font-extrabold text-amber-800 uppercase">Best Streak</div>
+          <div class="bg-white/90 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+            <div class="text-xl sm:text-3xl mb-0.5">🔥</div>
+            <div id="summary-streak" class="font-display font-bold text-xl sm:text-3xl text-rose-600">5</div>
+            <div class="text-[10px] sm:text-xs font-extrabold text-amber-800 uppercase">Best Streak</div>
           </div>
         </div>
 
         <!-- Unlocked Sticker Showcase -->
-        <div class="bg-amber-200/80 border-2 border-amber-500 rounded-3xl p-4 sm:p-5 mb-6">
-          <div id="unlocked-sticker-banner" class="font-display font-bold text-sm uppercase tracking-wider text-amber-900 mb-2">
+        <div class="bg-amber-200/80 border-2 border-amber-500 rounded-3xl p-3.5 sm:p-5 mb-5">
+          <div id="unlocked-sticker-banner" class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-amber-900 mb-2">
             ✨ New Safari Sticker Unlocked! ✨
           </div>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <div id="reward-sticker-art" class="w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-3xl border-4 border-amber-500 flex items-center justify-center shadow-md animate-pop">
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <div id="reward-sticker-art" class="w-20 h-20 sm:w-28 sm:h-28 bg-white rounded-3xl border-4 border-amber-500 flex items-center justify-center shadow-md animate-pop shrink-0">
             </div>
             <div class="text-center sm:text-left">
-              <h3 id="reward-sticker-name" class="font-display font-bold text-2xl text-amber-950">Twidy the Lioness</h3>
-              <p id="reward-sticker-fact" class="text-sm font-bold text-amber-900 max-w-xs mt-1">
+              <h3 id="reward-sticker-name" class="font-display font-bold text-xl sm:text-2xl text-amber-950">Twidy the Lioness</h3>
+              <p id="reward-sticker-fact" class="text-xs sm:text-sm font-bold text-amber-900 max-w-xs mt-1">
                 Lions live in groups called prides—a great way to practice counting!
               </p>
             </div>
@@ -584,14 +728,14 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button type="button" onclick="startGame()" class="btn-safari btn-green w-full sm:w-auto px-7 py-3.5 rounded-2xl font-display font-bold text-xl flex items-center justify-center gap-2">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
+          <button type="button" onclick="startGame()" class="btn-safari btn-green w-full sm:w-auto px-6 py-3 rounded-2xl font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-2">
             <span>Play Again</span> <span>🔄</span>
           </button>
-          <button type="button" onclick="navigateTo('stickers')" class="btn-safari btn-orange w-full sm:w-auto px-7 py-3.5 rounded-2xl font-display font-bold text-xl flex items-center justify-center gap-2">
+          <button type="button" onclick="navigateTo('stickers')" class="btn-safari btn-orange w-full sm:w-auto px-6 py-3 rounded-2xl font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-2">
             <span>Sticker Book</span> <span>🦁</span>
           </button>
-          <button type="button" onclick="navigateTo('home')" class="btn-safari btn-wood w-full sm:w-auto px-6 py-3.5 rounded-2xl font-display font-bold text-xl flex items-center justify-center gap-2">
+          <button type="button" onclick="navigateTo('home')" class="btn-safari btn-wood w-full sm:w-auto px-5 py-3 rounded-2xl font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-2">
             <span>Safari Camp</span> <span>🏕️</span>
           </button>
         </div>
@@ -599,33 +743,33 @@
     </main>
 
     <!-- ==================== VIEW 4: SAFARI STICKER ALBUM SCREEN ==================== -->
-    <main id="view-stickers" class="hidden flex-1 flex flex-col pb-4">
+    <main id="view-stickers" class="hidden flex-1 flex flex-col pb-6 w-full">
       <div class="bg-amber-50/95 border-4 border-amber-700 rounded-[2rem] w-full flex-1 flex flex-col shadow-2xl overflow-hidden">
         <!-- Header -->
-        <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4 border-b-4 border-amber-700 flex items-center justify-between text-white">
-          <div class="flex items-center gap-2.5">
-            <span class="text-3xl">📒</span>
-            <div>
-              <h2 class="font-display font-bold text-2xl sm:text-3xl leading-none">Twidy's Safari Sticker Album</h2>
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-4 sm:px-5 py-3.5 sm:py-4 border-b-4 border-amber-700 flex flex-wrap items-center justify-between gap-2 text-white">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="text-2xl sm:text-3xl shrink-0">📒</span>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-xl sm:text-3xl leading-tight truncate">Twidy's Safari Sticker Album</h2>
               <p class="text-xs sm:text-sm font-bold text-amber-100">Complete expeditions to collect all 12 animal friends!</p>
             </div>
           </div>
-          <button type="button" onclick="closeStickerBook()" class="btn-safari bg-white text-amber-900 px-3.5 h-10 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-1 shadow">
+          <button type="button" onclick="closeStickerBook()" class="btn-safari bg-white text-amber-900 px-3.5 py-2 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1 shadow shrink-0">
             <span>← Back</span>
           </button>
         </div>
 
         <!-- Selected Sticker Fact Banner -->
-        <div id="sticker-detail-bar" class="bg-amber-100 border-b-2 border-amber-300 px-5 py-3 flex items-center gap-3">
-          <div id="detail-sticker-icon" class="w-12 h-12 rounded-2xl bg-white border-2 border-amber-500 flex items-center justify-center shrink-0"></div>
-          <div>
-            <div id="detail-sticker-title" class="font-display font-bold text-lg text-amber-950">Twidy the Lioness</div>
+        <div id="sticker-detail-bar" class="bg-amber-100 border-b-2 border-amber-300 px-4 sm:px-5 py-2.5 sm:py-3 flex items-center gap-3">
+          <div id="detail-sticker-icon" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border-2 border-amber-500 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div id="detail-sticker-title" class="font-display font-bold text-base sm:text-lg text-amber-950">Twidy the Lioness</div>
             <div id="detail-sticker-text" class="text-xs sm:text-sm font-bold text-amber-800">Tap any unlocked sticker below to read a fun safari math fact!</div>
           </div>
         </div>
 
         <!-- Stickers Grid -->
-        <div id="sticker-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+        <div id="sticker-grid" class="p-3 sm:p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
         </div>
       </div>
     </main>
@@ -912,14 +1056,14 @@
     const state = {
       currentScreen: 'home',   // 'home' | 'game' | 'stickers' | 'celebration'
       previousScreen: 'home',
-      difficulty: 'explorer',  // 'explorer' | 'ranger' | 'master'
+      difficulty: 'junior',    // 'junior' | 'scout' | 'master'
       mode: 'counting',        // 'counting' | 'addition' | 'subtraction' | 'patterns' | 'mix'
       totalStars: 0,
       unlockedStickers: ['twidy'],
 
       // Expedition session state
       questionIndex: 0,
-      totalQuestions: 10,
+      totalQuestions: 6,
       streak: 0,
       bestStreak: 0,
       firstTryCorrect: 0,
@@ -1033,6 +1177,7 @@
       }
 
       window.scrollTo({ top: 0, behavior: 'auto' });
+      notifyParentFrameHeight();
     }
 
     function toggleStickerBook() {
@@ -1067,8 +1212,12 @@
           if (!state.unlockedStickers.includes('twidy')) {
             state.unlockedStickers.unshift('twidy');
           }
-          if (['explorer', 'ranger', 'master'].includes(parsed.difficulty)) {
+          if (['junior', 'scout', 'master'].includes(parsed.difficulty)) {
             state.difficulty = parsed.difficulty;
+          } else if (parsed.difficulty === 'explorer') {
+            state.difficulty = 'junior';
+          } else if (parsed.difficulty === 'ranger') {
+            state.difficulty = 'scout';
           }
           if (['counting', 'addition', 'subtraction', 'patterns', 'mix'].includes(parsed.mode)) {
             state.mode = parsed.mode;
@@ -1105,12 +1254,12 @@
        6. DIFFICULTY & MODE SELECTION CONTROLS
        ========================================================================== */
     const DIFFICULTY_META = {
-      explorer: {
+      junior: {
         label: 'Junior Cub',
         rangeBadge: 'Junior Cub • Numbers 1–6',
         desc: 'Junior Cub • Numbers 1–6 • Visual helpers on every question'
       },
-      ranger: {
+      scout: {
         label: 'Trail Scout',
         rangeBadge: 'Trail Scout • Numbers up to 14',
         desc: 'Trail Scout • Numbers up to 14 • Bigger herds & stepping stone trails'
@@ -1128,7 +1277,7 @@
         btn.classList.toggle('btn-wood-selected', active);
         btn.classList.toggle('btn-wood', !active);
       });
-      const meta = DIFFICULTY_META[state.difficulty] || DIFFICULTY_META.explorer;
+      const meta = DIFFICULTY_META[state.difficulty] || DIFFICULTY_META.junior;
       const descEl = document.getElementById('difficulty-desc');
       if (descEl) {
         descEl.textContent = meta.desc;
@@ -1267,11 +1416,11 @@
     }
 
     function makeCountingQuestion(rank, animal) {
-      const bounds = rank === 'explorer'
-        ? { min: 1, max: 5 }
-        : rank === 'ranger'
-          ? { min: 4, max: 10 }
-          : { min: 8, max: 16 };
+      const bounds = rank === 'junior'
+        ? { min: 1, max: 6 }
+        : rank === 'scout'
+          ? { min: 4, max: 14 }
+          : { min: 8, max: 20 };
       const count = randInt(bounds.min, bounds.max);
       return {
         type: 'counting',
@@ -1288,23 +1437,23 @@
 
     function makeAdditionQuestion(rank, animal) {
       let a, b, maxChoice;
-      if (rank === 'explorer') {
+      if (rank === 'junior') {
         // Sums strictly up to 6
         a = randInt(1, 5);
         b = randInt(1, 6 - a);
         maxChoice = 10;
-      } else if (rank === 'ranger') {
+      } else if (rank === 'scout') {
         // Sums strictly 6–14
         const targetSum = randInt(6, 14);
         a = randInt(1, targetSum - 1);
         b = targetSum - a;
         maxChoice = 18;
       } else {
-        // Sums strictly 12–20
-        const targetSum = randInt(12, 20);
+        // Sums strictly 12–24
+        const targetSum = randInt(12, 24);
         a = randInt(2, targetSum - 2);
         b = targetSum - a;
-        maxChoice = 26;
+        maxChoice = 30;
       }
       const sum = a + b;
       return {
@@ -1323,21 +1472,21 @@
 
     function makeSubtractionQuestion(rank, animal) {
       let total, takeAway, maxChoice;
-      if (rank === 'explorer') {
+      if (rank === 'junior') {
         // Within 6
         total = randInt(2, 6);
         takeAway = randInt(1, total - 1);
         maxChoice = 8;
-      } else if (rank === 'ranger') {
+      } else if (rank === 'scout') {
         // Within 14
         total = randInt(7, 14);
         takeAway = randInt(1, total - 1);
         maxChoice = 16;
       } else {
-        // Within 20
-        total = randInt(13, 20);
+        // Within 22
+        total = randInt(13, 22);
         takeAway = randInt(2, total - 1);
-        maxChoice = 22;
+        maxChoice = 24;
       }
       const left = total - takeAway;
       return {
@@ -1357,7 +1506,7 @@
     function makePatternQuestion(rank) {
       let seq, step, directionText, hintText, maxChoice;
 
-      if (rank === 'explorer') {
+      if (rank === 'junior') {
         // Step +1 / +2 up to 10
         step = pickRandom([1, 2]);
         const maxStart = 10 - step * 4;
@@ -1366,7 +1515,7 @@
         directionText = `Look at how the stones jump by +${step}!`;
         hintText = `Each stepping stone goes up by ${step}. Add ${step}!`;
         maxChoice = 14;
-      } else if (rank === 'ranger') {
+      } else if (rank === 'scout') {
         // Step +2 / +3 / +5 up to 25
         step = pickRandom([2, 3, 5]);
         const maxStart = 25 - step * 4;
@@ -1613,28 +1762,29 @@
         }
       } else if (q.type === 'patterns') {
         const trail = document.createElement('div');
-        trail.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-4';
+        trail.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-3';
         q.seq.forEach((num, idx) => {
           const isMissing = idx === q.missingIdx;
           const stone = document.createElement('div');
           stone.className = isMissing
-            ? 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-300 border-4 border-dashed border-orange-600 flex items-center justify-center font-display font-bold text-3xl sm:text-4xl text-orange-700 animate-pulse shadow-md'
-            : 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-amber-600 flex flex-col items-center justify-center font-display font-bold text-2xl sm:text-3xl text-amber-950 shadow-md';
+            ? 'stone-node w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-amber-300 border-4 border-dashed border-orange-600 flex items-center justify-center font-display font-bold text-2xl sm:text-4xl text-orange-700 animate-pulse shadow-md'
+            : 'stone-node w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-amber-600 flex flex-col items-center justify-center font-display font-bold text-xl sm:text-3xl text-amber-950 shadow-md';
 
           stone.innerHTML = isMissing
             ? '?'
-            : `<span class="text-[10px] leading-none opacity-60">🐾</span><span>${num}</span>`;
+            : `<span class="text-[9px] sm:text-[10px] leading-none opacity-60">🐾</span><span>${num}</span>`;
           trail.appendChild(stone);
 
           if (idx < q.seq.length - 1) {
             const arrow = document.createElement('span');
-            arrow.className = 'font-display font-bold text-amber-700 text-xl sm:text-2xl';
+            arrow.className = 'stone-arrow font-display font-bold text-amber-700 text-lg sm:text-2xl';
             arrow.textContent = '➔';
             trail.appendChild(arrow);
           }
         });
         arena.appendChild(trail);
       }
+      notifyParentFrameHeight();
     }
 
     function createInteractiveAnimalNode(animalKey, sizeClass, isCrossedOut = false) {
@@ -1680,7 +1830,7 @@
       q.choices.forEach(val => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn-safari btn-wood py-4 sm:py-5 rounded-3xl font-display font-bold text-3xl sm:text-4xl tracking-wide';
+        btn.className = 'choice-tile-btn btn-safari btn-wood py-3.5 sm:py-5 rounded-2xl sm:rounded-3xl font-display font-bold text-2xl sm:text-4xl tracking-wide';
         btn.textContent = val;
         btn.onclick = () => checkAnswer(val, btn);
         grid.appendChild(btn);
@@ -1949,13 +2099,64 @@
     }
 
     /* ==========================================================================
-       12. BOOTSTRAP APPLICATION
+       12. EMBED & RESPONSIVE CONTAINER OBSERVER + BOOTSTRAP
        ========================================================================== */
+    function detectEmbedAndViewport() {
+      let inIframe = false;
+      try {
+        inIframe = window.self !== window.top;
+      } catch (e) {
+        inIframe = true;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = inIframe || params.get('embed') === '1';
+
+      const w = document.documentElement.clientWidth || window.innerWidth;
+      const h = document.documentElement.clientHeight || window.innerHeight;
+
+      document.body.classList.toggle('is-embed', isEmbed);
+      document.body.classList.toggle('is-narrow', w < 540);
+      document.body.classList.toggle('is-short', h < 680);
+
+      notifyParentFrameHeight();
+    }
+
+    function notifyParentFrameHeight() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const appEl = document.getElementById('app');
+          const height = Math.max(
+            appEl ? appEl.scrollHeight : 0,
+            document.body ? document.body.scrollHeight : 0
+          );
+          window.parent.postMessage({ type: 'twidy-safari-resize', height }, '*');
+        }
+      } catch (e) {
+        // Ignore cross-origin postMessage restrictions
+      }
+    }
+
+    function setupResponsiveObservers() {
+      detectEmbedAndViewport();
+      window.addEventListener('resize', detectEmbedAndViewport);
+      window.addEventListener('orientationchange', detectEmbedAndViewport);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          detectEmbedAndViewport();
+        });
+        ro.observe(document.body);
+        const appEl = document.getElementById('app');
+        if (appEl) ro.observe(appEl);
+      }
+    }
+
     function initApp() {
       document.getElementById('header-mascot-icon').innerHTML = SAFARI_SVGS.twidy;
       document.getElementById('menu-twidy-avatar').innerHTML = SAFARI_SVGS.twidy;
       document.getElementById('game-twidy-avatar').innerHTML = SAFARI_SVGS.twidy;
 
+      setupResponsiveObservers();
       loadProgress();
       navigateTo('home');
     }
