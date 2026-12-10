@@ -1,0 +1,54 @@
+name: Build Kingdom Rush Frontiers Web
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-kingdom-rush-frontiers-web.yml"
+      - "scripts/build-kingdom-rush-frontiers-web.sh"
+      - "games/catalog.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kingdom-rush-frontiers-web
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout Twidy Games
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build python3
+
+      - name: Install Emscripten 3.1.10
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.10
+          actions-cache-folder: emsdk-cache
+
+      - name: Build the original C++ game for WebAssembly
+        run: bash scripts/build-kingdom-rush-frontiers-web.sh
+
+      - name: Commit browser build for Vercel deployment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "games/strategy/Kingdom Rush Frontiers"
+          if git diff --cached --quiet; then
+            echo "No generated game changes to commit."
+          else
+            git commit -m "Build Kingdom Rush Frontiers for web"
+            git push
+          fi
