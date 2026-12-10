@@ -277,8 +277,8 @@
 
     body.is-embed #view-game,
     body.is-short #view-game {
-      gap: 6px;
-      padding-bottom: 8px;
+      gap: 4px;
+      padding-bottom: 4px;
     }
 
     body.is-embed .game-progress-card,
@@ -287,35 +287,96 @@
     body.is-short .game-progress-card,
     body.is-short .twidy-speech-card,
     body.is-short #question-card {
-      padding: 8px 12px;
-      border-width: 3px;
-      border-radius: 1.35rem;
+      padding: 6px 10px;
+      border-width: 2.5px;
+      border-radius: 1rem;
+    }
+
+    body.is-embed .game-progress-top,
+    body.is-short .game-progress-top {
+      margin-bottom: 4px;
+    }
+
+    body.is-embed .jeep-track-bar,
+    body.is-short .jeep-track-bar {
+      height: 16px;
+    }
+
+    body.is-embed #jeep-marker,
+    body.is-short #jeep-marker {
+      font-size: 1.15rem;
+      top: -5px;
+    }
+
+    body.is-embed .jeep-gift,
+    body.is-short .jeep-gift {
+      font-size: 1.15rem;
+      top: -4px;
+    }
+
+    body.is-embed .twidy-speech-card,
+    body.is-short .twidy-speech-card {
+      padding: 4px 10px;
+      gap: 8px;
+    }
+
+    body.is-embed #game-twidy-avatar,
+    body.is-short #game-twidy-avatar {
+      width: 34px;
+      height: 34px;
+    }
+
+    body.is-embed #question-card,
+    body.is-short #question-card {
+      gap: 6px;
+    }
+
+    body.is-embed #question-prompt,
+    body.is-short #question-prompt {
+      font-size: 1.1rem;
+      line-height: 1.15;
+    }
+
+    body.is-embed #question-subprompt,
+    body.is-short #question-subprompt {
+      font-size: 0.72rem;
+      margin-top: 1px;
     }
 
     body.is-embed #visual-arena,
     body.is-short #visual-arena {
-      min-height: 84px;
-      padding: 8px 10px;
-      gap: 8px;
+      min-height: 64px;
+      padding: 6px 8px;
+      gap: 6px;
+      border-radius: 0.9rem;
+    }
+
+    body.is-embed .stone-node,
+    body.is-short .stone-node {
+      width: 48px;
+      height: 48px;
+      font-size: 1.25rem;
+      border-width: 3px;
     }
 
     body.is-embed .choice-tile-btn,
     body.is-short .choice-tile-btn {
-      padding-top: 8px;
-      padding-bottom: 8px;
-      font-size: 1.5rem;
-      border-radius: 1rem;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      min-height: 44px;
+      font-size: 1.35rem;
+      border-radius: 0.85rem;
     }
 
     body.is-short #app {
-      padding-top: 6px;
-      padding-bottom: 10px;
+      padding-top: 4px;
+      padding-bottom: 6px;
     }
 
     body.is-short header {
-      margin-bottom: 8px;
-      padding-top: 6px;
-      padding-bottom: 6px;
+      margin-bottom: 4px;
+      padding-top: 4px;
+      padding-bottom: 4px;
     }
 
     body.is-short .hero-banner {
@@ -325,18 +386,6 @@
     body.is-short .hero-avatar {
       width: 68px;
       height: 68px;
-    }
-
-    body.is-short #visual-arena {
-      min-height: 96px;
-      padding: 10px;
-      gap: 8px;
-    }
-
-    body.is-short .choice-tile-btn {
-      padding-top: 10px;
-      padding-bottom: 10px;
-      font-size: 1.65rem;
     }
 
     @media (max-width: 420px) {
@@ -593,19 +642,98 @@
     </main>
 
     <!-- ==================== VIEW 2: ACTIVE GAMEPLAY SCREEN ==================== -->
-    <main id="view-game" class="hidden flex-1 flex flex-col gap-2.5 sm:gap-4 pb-6 w-full">
+    <main id="view-game" class="hidden flex-1 flex flex-col gap-2 sm:gap-3 pb-4 w-full">
 
-      <!-- Expedition Jeep Progress Trail & Streak Bar -->
-      <section class="game-progress-card bg-amber-50/95 border-4 border-amber-600 rounded-3xl px-3 sm:px-4 py-2.5 sm:py-3 shadow-lg w-full">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span id="game-mode-badge" class="bg-orange-500 text-white font-display font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-1 rounded-full shadow-sm">
+      <!-- Expedition Jeep Progress Trail, Inline Rank & Streak Bar (Consolidated Single-Row Header) -->
+      <section class="game-progress-card bg-amber-50/95 border-4 border-amber-600 rounded-3xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-lg w-full">
+        <div class="game-progress-top flex flex-wrap items-center justify-between gap-1.5 mb-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="game-mode-badge" class="bg-orange-500 text-white font-display font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded-full shadow-sm">
               Counting Jungle
             </span>
-            <span id="game-range-badge" class="bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-[11px] sm:text-xs px-2.5 py-1 rounded-full">
+            <span id="game-range-badge" class="bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-[11px] px-2 py-0.5 rounded-full">
               Junior Cub • Numbers 1–6
             </span>
           </div>
+
+          <!-- Inline Mid-Trail Ranger Rank Switcher Pills -->
+          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Switch Ranger Rank">
+            <button type="button" onclick="setDifficulty('junior')" data-diff="junior" class="diff-btn btn-safari btn-wood-selected px-2 py-0.5 rounded-lg font-display font-bold text-[11px] sm:text-xs flex items-center gap-1 min-h-[30px]">
+              <span>🔭</span><span>Cub</span>
+            </button>
+            <button type="button" onclick="setDifficulty('scout')" data-diff="scout" class="diff-btn btn-safari btn-wood px-2 py-0.5 rounded-lg font-display font-bold text-[11px] sm:text-xs flex items-center gap-1 min-h-[30px]">
+              <span>🧭</span><span>Scout</span>
+            </button>
+            <button type="button" onclick="setDifficulty('master')" data-diff="master" class="diff-btn btn-safari btn-wood px-2 py-0.5 rounded-lg font-display font-bold text-[11px] sm:text-xs flex items-center gap-1 min-h-[30px]">
+              <span>👑</span><span>Ranger</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto sm:ml-0">
+            <!-- Streak Badge -->
+            <div id="streak-badge" class="flex items-center gap-1 bg-rose-100 border-2 border-rose-400 text-rose-700 px-2 py-0.5 rounded-full font-display font-bold text-xs">
+              <span>🔥</span>
+              <span id="game-streak">0</span>
+            </div>
+            <!-- Question Counter -->
+            <div class="font-display font-bold text-xs sm:text-sm text-amber-950 whitespace-nowrap">
+              Stop <span id="game-q-num" class="text-orange-600">1</span>/6
+            </div>
+          </div>
+        </div>
+
+        <!-- Safari Jeep Progress Track -->
+        <div class="jeep-track-bar relative h-5 sm:h-6 bg-amber-200/90 rounded-full border-2 border-amber-500 flex items-center px-2 overflow-visible">
+          <div class="w-full border-b-2 border-dashed border-amber-600/50"></div>
+          <div id="jeep-progress-fill" class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-lime-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 5%;"></div>
+          <div id="jeep-marker" class="absolute -top-2 transition-all duration-500 text-lg sm:text-2xl drop-shadow" style="left: 2%; transform: scaleX(-1);">
+            🚙
+          </div>
+          <div class="jeep-gift absolute right-2 -top-1.5 text-lg sm:text-2xl drop-shadow" title="Safari Treasure Chest">
+            🎁
+          </div>
+        </div>
+      </section>
+
+      <!-- Twidy Speech Bubble & Hint Helper -->
+      <section class="twidy-speech-card flex items-center gap-2.5 bg-white/95 border-4 border-amber-500 rounded-2xl px-3 py-2 shadow-md w-full">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0" id="game-twidy-avatar"></div>
+        <div class="flex-1 min-w-0 flex items-center justify-between gap-2">
+          <p id="twidy-speech" class="font-bold text-amber-950 text-xs sm:text-sm leading-snug">
+            Tap each animal to count them out loud!
+          </p>
+          <button type="button" onclick="giveHint()" class="btn-safari bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-xl flex items-center gap-1 shrink-0 min-h-[34px]">
+            <span>💡</span> Hint
+          </button>
+        </div>
+      </section>
+
+      <!-- Main Question Stage & Interactive Manipulatives -->
+      <section id="question-card" class="flex-1 bg-amber-50/95 border-4 border-amber-600 rounded-[1.75rem] p-2.5 sm:p-3.5 shadow-xl flex flex-col justify-between gap-2 w-full">
+        <div class="text-center">
+          <h2 id="question-prompt" class="font-display font-bold text-lg sm:text-2xl text-amber-950 leading-tight">
+            How many zebras do you see?
+          </h2>
+          <p id="question-subprompt" class="text-xs font-extrabold text-amber-700 mt-0.5">
+            Tap the animals below to count along! (Counted: <span id="tap-count-readout" class="text-orange-600 font-black">0</span>)
+          </p>
+        </div>
+
+        <!-- Visual Manipulatives Playground -->
+        <div id="visual-arena" class="min-h-[80px] sm:min-h-[104px] bg-gradient-to-b from-emerald-100/80 to-amber-100/80 border-2 border-dashed border-amber-500 rounded-2xl p-2 sm:p-2.5 flex flex-wrap items-center justify-center gap-2 w-full">
+        </div>
+
+        <!-- Answer Controls Header (Multiple Choice vs Keypad Toggle) -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 px-1">
+          <span class="text-xs font-extrabold text-amber-900">Choose your answer:</span>
+          <button type="button" id="btn-input-mode" onclick="toggleInputMode()" class="text-xs font-extrabold text-orange-700 hover:text-orange-900 underline flex items-center gap-1 bg-transparent border-0 cursor-pointer min-h-[26px]">
+            <span>🔢</span> <span id="input-mode-label">Switch to Number Pad</span>
+          </button>
+        </div>
+
+        <!-- Option A: 4 Tactile Multiple Choice Tiles (1 row x 4 cols on >= 561px / embed) -->
+        <div id="choices-grid" class="choices-grid-adaptive grid grid-cols-2 min-[561px]:grid-cols-4 gap-2 sm:gap-2.5 w-full">
+        </div>
 
           <div class="flex items-center gap-2 sm:gap-3 ml-auto">
             <!-- Streak Badge -->
