@@ -16,6 +16,41 @@ mkdir -p "$WORK" "$OUTPUT"
 echo "==> Fetching the complete Kingdom Rush Frontiers repository"
 git clone --depth 1 https://github.com/exmex/KingdomRushFrontiers.git "$SOURCE"
 
+echo "==> Normalizing case-only include mismatches from the original Windows project for Linux"
+python3 - "$SOURCE/Classes" <<'PY'
+import os, pathlib, re, sys
+root = pathlib.Path(sys.argv[1]).resolve()
+files = [p for p in root.rglob("*") if p.is_file()]
+index = {p.relative_to(root).as_posix().lower(): p for p in files}
+pattern = re.compile(r'(?m)^(\s*#\s*include\s*["<])([^">]+)([">])')
+changed = 0
+for source in files:
+    if source.suffix.lower() not in {".h", ".hpp", ".hh", ".cpp", ".cc", ".c"}:
+        continue
+    original = source.read_text(encoding="utf-8", errors="replace")
+    def replace(match):
+        global changed
+        include = match.group(2).replace("\\\\", "/")
+        candidates = [source.parent / include, root / include]
+        for candidate in candidates:
+            try:
+                relative = candidate.resolve().relative_to(root).as_posix()
+            except ValueError:
+                continue
+            if candidate.exists():
+                return match.group(0)
+            target = index.get(relative.lower())
+            if target:
+                corrected = os.path.relpath(target, source.parent).replace(os.sep, "/")
+                changed += 1
+                return match.group(1) + corrected + match.group(3)
+        return match.group(0)
+    updated = pattern.sub(replace, original)
+    if updated != original:
+        source.write_text(updated, encoding="utf-8")
+print(f"Corrected {changed} case-only include path(s) in the temporary build copy.")
+PY
+
 echo "==> Fetching the Cocos2d-x 3.17.2 Emscripten-enabled engine"
 git clone --depth 1 https://github.com/jjinglover/Cocos2d-x-3.17.2_uwp.git "$ENGINE"
 
