@@ -24,6 +24,9 @@ rm -rf "$SOURCE/cocos2d"
 mkdir -p "$SOURCE/cocos2d"
 tar --exclude=.git -C "$ENGINE" -cf - . | tar -C "$SOURCE/cocos2d" -xf -
 
+# Browser builds use Emscripten Fetch/Web APIs; they do not link the native libuv archive.
+sed -i 's/^if(NOT OHOS)$/if(NOT OHOS AND NOT EMSCRIPTEN)/' "$SOURCE/cocos2d/external/CMakeLists.txt"
+
 mkdir -p "$SOURCE/proj.emscripten"
 cat > "$SOURCE/proj.emscripten/main.cpp" <<'CPP'
 #include "../Classes/AppDelegate.h"
