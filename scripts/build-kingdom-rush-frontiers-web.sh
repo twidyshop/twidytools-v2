@@ -6,6 +6,7 @@ WORK="${RUNNER_TEMP:-/tmp}/kingdom-rush-frontiers-web"
 SOURCE="$WORK/KingdomRushFrontiers"
 ENGINE="$WORK/Cocos2d-x-3.17.2_uwp"
 BUILD="$SOURCE/emscripten-build"
+APP_OUTPUT="$BUILD/bin/KingdomRush"
 CHUNK_ROOT="$WORK/resource-chunks"
 OUTPUT="$ROOT/games/strategy/Kingdom Rush Frontiers"
 
@@ -209,12 +210,12 @@ echo "==> Compiling all original Kingdom Rush Frontiers C++ classes"
 cmake --build "$BUILD" --parallel 2
 
 for file in index.html index.js index.wasm; do
-  if [[ ! -f "$BUILD/$file" ]]; then
-    echo "Missing expected WebAssembly build output: $BUILD/$file" >&2
-    find "$BUILD" -maxdepth 3 -type f \( -name '*.html' -o -name '*.js' -o -name '*.wasm' \) -print
+  if [[ ! -f "$APP_OUTPUT/$file" ]]; then
+    echo "Missing expected WebAssembly build output: $APP_OUTPUT/$file" >&2
+    find "$BUILD/bin" -maxdepth 4 -type f \( -name '*.html' -o -name '*.js' -o -name '*.wasm' \) -print
     exit 1
   fi
-  cp "$BUILD/$file" "$OUTPUT/$file"
+  cp "$APP_OUTPUT/$file" "$OUTPUT/$file"
 done
 
 cp "$SOURCE/resources-loader.js" "$OUTPUT/resources-loader.js"
