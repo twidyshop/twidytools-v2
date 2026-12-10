@@ -118,6 +118,15 @@
       "path": "/games/casual/Card%2B%20Online/index.html",
       "popular": true,
       "cover": "/games/casual/Card%2B%20Online/card.jpg"
+    },
+    {
+      "id": "frontier-defense",
+      "title": "Frontier Defense",
+      "category": "strategy",
+      "description": "Tower defense fantasi — bangun Archer, Mage, dan Cannon, tingkatkan menara, lalu tahan 8 wave monster.",
+      "icon": "🏰",
+      "path": "/games/strategy/Frontier%20Defense/index.html",
+      "popular": false
     }
   ]
 }
