@@ -120,12 +120,12 @@
       "cover": "/games/casual/Card%2B%20Online/card.jpg"
     },
     {
-      "id": "frontier-defense",
-      "title": "Frontier Defense",
+      "id": "kingdom-rush-frontiers",
+      "title": "Kingdom Rush Frontiers",
       "category": "strategy",
-      "description": "Tower defense fantasi — bangun Archer, Mage, dan Cannon, tingkatkan menara, lalu tahan 8 wave monster.",
+      "description": "Kingdom Rush Frontiers versi C++ asli, dijalankan di browser melalui WebAssembly.",
       "icon": "🏰",
-      "path": "/games/strategy/Frontier%20Defense/index.html",
+      "path": "/games/strategy/Kingdom%20Rush%20Frontiers/index.html",
       "popular": false
     }
   ]
