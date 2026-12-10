@@ -193,10 +193,24 @@ cat > "$SOURCE/index.html" <<'HTML'
     document.getElementById('fullscreen').addEventListener('click', function() {
       if (Module.requestFullscreen) Module.requestFullscreen(false, true);
     });
-    window.onerror = function(message) {
-      statusElement.textContent = 'Game failed to start. Open the browser console for details.';
-      console.error(message);
-    };
+    function showGameError(title, detail) {
+      var panel = document.getElementById('game-error');
+      if (!panel) {
+        panel = document.createElement('pre');
+        panel.id = 'game-error';
+        panel.style.cssText = 'position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:12px;border:1px solid #d66;border-radius:8px;background:#210d12;color:#ffe8e8;font:12px/1.45 monospace;';
+        document.body.appendChild(panel);
+      }
+      panel.textContent = title + '\\n' + String(detail || 'No additional details');
+      statusElement.textContent = 'Game error — diagnostic details shown below.';
+    }
+    Module.onAbort = function(reason) { showGameError('WASM ABORT', reason); };
+    window.addEventListener('error', function(event) {
+      showGameError('JAVASCRIPT ERROR', (event.message || event.type) + (event.filename ? '\\n' + event.filename + ':' + event.lineno + ':' + event.colno : '') + (event.error && event.error.stack ? '\\n' + event.error.stack : ''));
+    });
+    window.addEventListener('unhandledrejection', function(event) {
+      showGameError('UNHANDLED PROMISE REJECTION', event.reason && (event.reason.stack || event.reason.message) || event.reason);
+    });
   </script>
   <script src="resources-loader.js"></script>
   <script>
