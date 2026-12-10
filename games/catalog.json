@@ -106,7 +106,7 @@
       "description": "Pertarungan catur 3D — susun strategi, gerakkan pasukan, dan rebut kemenangan di medan kerajaan.",
       "icon": "♟️",
       "path": "/games/strategy/Twidy%20Chess%203D/index.html",
-      "popular": false,
+      "popular": true,
       "cover": "/games/strategy/Twidy%20Chess%203D/chess%203d.jpg"
     },
     {
@@ -116,7 +116,7 @@
       "description": "Game kartu multiplayer bergaya UNO dengan 5 mode: Classic, Express, Flip, No Mercy, dan All Wild. Main bareng teman secara online.",
       "icon": "🃏",
       "path": "/games/casual/Card%2B%20Online/index.html",
-      "popular": false,
+      "popular": true,
       "cover": ""
     }
   ]
