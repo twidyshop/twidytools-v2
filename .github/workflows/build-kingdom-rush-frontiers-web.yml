@@ -51,5 +51,6 @@ jobs:
             echo "No generated game changes to commit."
           else
             git commit -m "Build Kingdom Rush Frontiers for web"
+            git pull --rebase origin main
             git push
           fi
