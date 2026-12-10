@@ -191,7 +191,7 @@ for index, group in enumerate(chunks):
 with loader.open("w", encoding="utf-8") as f:
     f.write("(function(){\n")
     for index in range(len(chunks)):
-        f.write(f'document.write("<script src=\\\"resources_{index}.js\\\"><\\\\/script>");\n')
+        f.write(f"document.write('<script src=\"resources_{index}.js\"></script>');\n")
     f.write("})();\n")
 print(f"Prepared {len(chunks)} resource packages from {len(files)} original files.")
 PY
