@@ -98,6 +98,16 @@
       "path": "/games/puzzle/Twidy%27s%20Safari%20Math/index.html",
       "popular": true,
       "cover": "/games/puzzle/Twidy%27s%20Safari%20Math/Twidymath.jpg"
+    },
+    {
+      "id": "twidy-chess-3d",
+      "title": "Twidy Chess 3D: War of Kingdoms",
+      "category": "strategy",
+      "description": "Pertarungan catur 3D — susun strategi, gerakkan pasukan, dan rebut kemenangan di medan kerajaan.",
+      "icon": "♟️",
+      "path": "/games/strategy/Twidy%20Chess%203D/index.html",
+      "popular": false,
+      "cover": "/games/strategy/Twidy%20Chess%203D/chess%203d.jpg"
     }
   ]
 }
