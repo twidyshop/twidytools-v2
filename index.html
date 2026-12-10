@@ -493,6 +493,15 @@ body > .shell > header{
 .games-popular-art .games-list-placeholder{font-size:clamp(76px,10vw,150px)!important;line-height:1!important;filter:drop-shadow(0 10px 22px #0009)!important}
 @media(max-width:900px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:620px){.games-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;gap:10px!important;margin-right:0!important;padding:0 0 12px!important}.games-popular-art{aspect-ratio:3/4!important}.games-popular-art .games-list-placeholder{font-size:clamp(76px,22vw,112px)!important}.games-popular-info{padding:10px!important}}
+
+/* Align Popular Games action buttons across cards */
+.games-popular-card{height:100%;display:flex!important;flex-direction:column!important}
+.games-popular-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important}
+.games-popular-info strong{display:block;min-height:2.6em;line-height:1.3}
+.games-popular-info small{min-height:1.5em}
+.games-popular-info .games-play-btn{margin-top:auto!important;min-height:38px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+@media(max-width:620px){.games-popular-info .games-play-btn{min-height:34px;font-size:10px;padding:8px 5px}}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="application/ld+json">
